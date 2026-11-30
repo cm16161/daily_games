@@ -168,8 +168,55 @@ body {
   cursor: pointer;
 }
 
+.course-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.course-group h2 {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.course-group h2 span {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+/* Fixed colours, not theme tokens: the card shows the side you play. */
+.course.side-w {
+  background: #ffffff;
+  color: #111111;
+  border-color: #cfcfcf;
+}
+
+.course.side-w .course-meta {
+  color: #5a5a5a;
+}
+
+.course.side-b {
+  background: #111111;
+  color: #ffffff;
+  border-color: #000000;
+}
+
+.course.side-b .course-meta {
+  color: #b5b5b5;
+}
+
+@media (prefers-color-scheme: dark) {
+  .course.side-b {
+    border-color: #3a3f4b;
+  }
+}
+
 .course.has-due {
-  border-left: 4px solid var(--accent);
+  border-left: 5px solid #3b82f6;
 }
 
 .course-title {
@@ -177,12 +224,12 @@ body {
 }
 
 .course-meta,
-.courses .more {
+.course-groups .more {
   color: var(--muted);
   font-size: 0.85rem;
 }
 
-.courses .more {
+.course-groups .more {
   padding: 6px 2px;
 }
 

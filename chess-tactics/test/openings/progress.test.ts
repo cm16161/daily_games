@@ -52,7 +52,7 @@ describe('restoreProgress', () => {
 describe('share text', () => {
   it('describes a review without moves', () => {
     const t = drillShareText(ITALIAN.name, ['ok', 'miss', 'ok'], { box: 2, due: '2026-12-04', reps: 3, lapses: 0 }, false, T);
-    expect(t).toBe('♟ Openings\nItalian Game\n✅❌✅\nLevel 2/5 · next review in 3 days');
+    expect(t).toBe('♟ Openings\nItalian Game\n✅❌✅\nStage 2/5 · next review in 3 days');
     expect(t).not.toMatch(/[a-h][1-8]/);
   });
 

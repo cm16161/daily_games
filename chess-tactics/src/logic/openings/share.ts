@@ -16,6 +16,6 @@ export function drillShareText(name: string, marks: readonly Mark[], card: Card,
     '♟ Openings',
     name,
     marks.map((m) => MARK_EMOJI[m]).join(''),
-    learned ? 'New line learned' : `Level ${card.box}/${MAX_BOX} · next review ${nextReviewText(card, today)}`,
+    learned ? 'New line learned' : `Stage ${card.box}/${MAX_BOX} · next review ${nextReviewText(card, today)}`,
   ].join('\n');
 }

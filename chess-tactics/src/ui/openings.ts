@@ -27,6 +27,7 @@ import type { DrillState } from '../logic/openings/drill';
 import { cardsFor, recordDrill, restoreProgress } from '../logic/openings/progress';
 import { drillShareText, nextReviewText } from '../logic/openings/share';
 import { MAX_BOX, courseProgress, pickNextLine } from '../logic/openings/srs';
+import { LEVEL_LABEL, LEVEL_ORDER, levelOf } from '../logic/openings/levels';
 import type { Card, Color, Course, OpeningLine, OpeningRow } from '../logic/openings/types';
 import { parseUci, playUci } from '../logic/puzzle';
 import type { UciMove } from '../logic/puzzle';
@@ -36,7 +37,7 @@ import { createBoard } from './board';
 const PROGRESS_KEY = 'chess-tactics:v1:openings';
 const REPLY_DELAY = 380;
 const WRONG_DELAY = 650;
-const LIST_LIMIT = 80;
+const GROUP_LIMIT = 40;
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const picker = $('op-picker');
@@ -126,35 +127,50 @@ function renderPicker(): void {
   list.sort((a, b) => Number(started(b)) - Number(started(a)) || a.key.localeCompare(b.key));
 
   courseList.replaceChildren();
-  for (const c of list.slice(0, LIST_LIMIT)) {
-    const s = sideFor(c.key);
-    const lines = drillableLines(c, s);
-    const p = courseProgress(lines, cardsFor(progress, s), t);
-    const li = document.createElement('li');
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'course';
-    const meta = [`${lines.length} line${lines.length === 1 ? '' : 's'}`, s === 'w' ? 'as White' : 'as Black'];
-    if (p.learned || p.due) meta.push(`${p.learned} learned`);
-    if (p.due) meta.push(`${p.due} due`);
-    btn.innerHTML = `<span class="course-title">${esc(c.key)}</span><span class="course-meta">${meta.join(' · ')}</span>`;
-    if (p.due) btn.classList.add('has-due');
-    btn.addEventListener('click', () => openCourse(c.key));
-    li.appendChild(btn);
-    courseList.appendChild(li);
-  }
-  if (list.length > LIST_LIMIT) {
-    const li = document.createElement('li');
-    li.className = 'more';
-    li.textContent = `${list.length - LIST_LIMIT} more — refine your search`;
-    courseList.appendChild(li);
+  for (const level of LEVEL_ORDER) {
+    const group = list.filter((c) => levelOf(c.key) === level);
+    if (!group.length) continue;
+    const section = document.createElement('section');
+    section.className = 'course-group';
+    const headingId = `op-level-${level}`;
+    section.setAttribute('aria-labelledby', headingId);
+    section.innerHTML = `<h2 id="${headingId}">${LEVEL_LABEL[level]} <span>${group.length}</span></h2>`;
+    const ul = document.createElement('ul');
+    ul.className = 'courses';
+    for (const c of group.slice(0, GROUP_LIMIT)) ul.appendChild(courseItem(c, t));
+    if (group.length > GROUP_LIMIT) {
+      const li = document.createElement('li');
+      li.className = 'more';
+      li.textContent = `${group.length - GROUP_LIMIT} more — refine your search`;
+      ul.appendChild(li);
+    }
+    section.appendChild(ul);
+    courseList.appendChild(section);
   }
   if (!list.length) {
-    const li = document.createElement('li');
-    li.className = 'more';
-    li.textContent = 'No openings match.';
-    courseList.appendChild(li);
+    const p = document.createElement('p');
+    p.className = 'more';
+    p.textContent = 'No openings match.';
+    courseList.appendChild(p);
   }
+}
+
+function courseItem(c: Course, t: string): HTMLLIElement {
+  const s = sideFor(c.key);
+  const lines = drillableLines(c, s);
+  const p = courseProgress(lines, cardsFor(progress, s), t);
+  const li = document.createElement('li');
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = `course side-${s}`;
+  const meta = [`${lines.length} line${lines.length === 1 ? '' : 's'}`, s === 'w' ? 'as White' : 'as Black'];
+  if (p.learned || p.due) meta.push(`${p.learned} learned`);
+  if (p.due) meta.push(`${p.due} due`);
+  btn.innerHTML = `<span class="course-title">${esc(c.key)}</span><span class="course-meta">${meta.join(' · ')}</span>`;
+  if (p.due) btn.classList.add('has-due');
+  btn.addEventListener('click', () => openCourse(c.key));
+  li.appendChild(btn);
+  return li;
 }
 
 function showPicker(): void {
@@ -198,7 +214,7 @@ function renderSide(): void {
 function renderProgress(): void {
   if (!course) return;
   const p = courseProgress(drillableLines(course, side), cardsFor(progress, side), today());
-  const parts = [`Learned ${p.learned}/${p.total}`];
+  const parts = [LEVEL_LABEL[levelOf(course.key)], `Learned ${p.learned}/${p.total}`];
   if (p.due) parts.push(`${p.due} due`);
   if (p.mastered) parts.push(`${p.mastered} mastered`);
   progressEl.textContent = parts.join(' · ');
@@ -214,7 +230,7 @@ function renderLine(): void {
     return;
   }
   const card = currentCard();
-  const badge = drill.learn ? 'New' : card ? `Level ${card.box}/${MAX_BOX}` : '';
+  const badge = drill.learn ? 'New' : card ? `Stage ${card.box}/${MAX_BOX}` : '';
   lineEl.innerHTML = `<span class="eco">${esc(drill.line.eco)}</span> ${esc(drill.line.name)}${
     badge ? ` <span class="badge">${badge}</span>` : ''
   }`;
@@ -367,7 +383,7 @@ function finish(): void {
     <dl class="breakdown">
       <div><dt>Your moves</dt><dd>${s.marks.map((m) => MARK_EMOJI[m]).join(' ') || '—'}</dd></div>
       <div><dt>Result</dt><dd>${summary}</dd></div>
-      <div><dt>Level</dt><dd>${r.card.box}/${MAX_BOX}</dd></div>
+      <div><dt>Stage</dt><dd>${r.card.box}/${MAX_BOX}</dd></div>
       <div><dt>Next review</dt><dd>${nextReviewText(r.card, t)}</dd></div>
       <div><dt>Course</dt><dd>${p.learned}/${p.total} learned</dd></div>
       <div><dt>Due now</dt><dd>${p.due}</dd></div>
