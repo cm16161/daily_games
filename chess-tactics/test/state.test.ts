@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  canRetry,
   elapsedMs,
   hint,
   hintSquares,
@@ -8,6 +9,7 @@ import {
   opponentReply,
   playerMove,
   restorePlay,
+  retryPuzzle,
   revealMove,
   startPuzzle,
 } from '../src/logic/state';
@@ -103,10 +105,48 @@ describe('hints and solution', () => {
   });
 });
 
+describe('retryPuzzle', () => {
+  it('is only offered once something has happened', () => {
+    const s = startPuzzle(ROOK_TRADE, 0);
+    expect(canRetry(s)).toBe(false);
+    expect(canRetry(playerMove(s, 'h7h6', 1).state)).toBe(true);
+    expect(canRetry(playerMove(s, 'f8d8', 1).state)).toBe(true);
+  });
+
+  it('resets the board but keeps the outcome and clock start', () => {
+    let s = playerMove(startPuzzle(ROOK_TRADE, 100), 'h7h6', 500).state;
+    s = playerMove(s, 'f8d8', 600).state;
+    const r = retryPuzzle(opponentReply(s), 9000);
+    const fresh = startPuzzle(ROOK_TRADE, 100);
+    expect(r.fen).toBe(fresh.fen);
+    expect(r.ply).toBe(1);
+    expect(r.marks).toEqual([]);
+    expect(r.pending).toBeNull();
+    expect(r.outcome).toBe('failed');
+    expect(r.decidedAt).toBe(500);
+    expect(r.startedAt).toBe(100);
+    expect(r.retries).toBe(1);
+  });
+
+  it('stays failed when the retry is solved cleanly', () => {
+    const done = revealMove(startPuzzle(TWO_MATES, 0), 10);
+    let r = retryPuzzle(done, 20);
+    r = playerMove(r, 'b2b3', 30).state;
+    expect(r.complete).toBe(true);
+    expect(r.outcome).toBe('failed');
+    expect(r.marks).toEqual(['ok']);
+  });
+});
+
 describe('restorePlay', () => {
   it('round-trips through JSON', () => {
     const s = playerMove(startPuzzle(ROOK_TRADE, 0), 'f8d8', 1).state;
     expect(restorePlay(JSON.parse(JSON.stringify(s)))).toEqual(s);
+  });
+
+  it('defaults retries for states saved before retries existed', () => {
+    const { retries: _, ...old } = startPuzzle(ROOK_TRADE, 0);
+    expect(restorePlay(old)!.retries).toBe(0);
   });
 
   it('rejects garbage', () => {

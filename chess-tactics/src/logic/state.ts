@@ -17,6 +17,7 @@ export interface PlayState {
   lastMove: UciMove | null;
   startedAt: number;
   decidedAt: number | null;
+  retries: number;
 }
 
 export function startPuzzle(puzzle: Puzzle, now: number): PlayState {
@@ -34,6 +35,7 @@ export function startPuzzle(puzzle: Puzzle, now: number): PlayState {
     lastMove: parseUci(puzzle.moves[0]),
     startedAt: now,
     decidedAt: null,
+    retries: 0,
   };
 }
 
@@ -112,6 +114,24 @@ export function revealMove(s: PlayState, now: number): PlayState {
   return advance(decided, s.puzzle.moves[s.ply], s.pending ?? 'hint', false, now);
 }
 
+/**
+ * Back to the starting position to try again. The outcome, and so the rating
+ * change, stands: a retry is practice, not a second chance.
+ */
+export function retryPuzzle(s: PlayState, now: number): PlayState {
+  return {
+    ...startPuzzle(s.puzzle, now),
+    outcome: s.outcome,
+    decidedAt: s.decidedAt,
+    startedAt: s.startedAt,
+    retries: s.retries + 1,
+  };
+}
+
+export function canRetry(s: PlayState): boolean {
+  return s.ply > 1 || s.complete || s.outcome != null;
+}
+
 export function elapsedMs(s: PlayState, now: number): number {
   return (s.decidedAt ?? now) - s.startedAt;
 }
@@ -120,5 +140,5 @@ export function restorePlay(raw: unknown): PlayState | null {
   if (!raw || typeof raw !== 'object') return null;
   const s = raw as PlayState;
   if (!s.puzzle?.moves?.length || typeof s.fen !== 'string' || typeof s.ply !== 'number') return null;
-  return s;
+  return { ...s, retries: s.retries ?? 0 };
 }

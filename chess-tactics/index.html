@@ -10,49 +10,90 @@
   <body>
     <main class="app">
       <header class="top">
-        <div class="title-row">
-          <h1>Chess Tactics</h1>
-          <div class="rating" aria-label="Your puzzle rating">
-            <span id="rating">1500</span>
-            <span id="rating-delta" class="delta"></span>
-          </div>
+        <h1>Chess Tactics</h1>
+        <div class="tabs" role="tablist" aria-label="Mode">
+          <button type="button" role="tab" id="tab-tactics" aria-controls="view-tactics">Tactics</button>
+          <button type="button" role="tab" id="tab-openings" aria-controls="view-openings">Openings</button>
         </div>
+      </header>
+
+      <section class="view" id="view-tactics" role="tabpanel" aria-labelledby="tab-tactics" hidden>
         <div class="toolbar">
           <label class="theme">
             <span>Theme</span>
             <select id="theme"></select>
           </label>
-          <span class="streak" id="streak" aria-label="Solve streak"></span>
+          <div class="rating" aria-label="Your puzzle rating">
+            <span id="rating">1500</span>
+            <span id="rating-delta" class="delta"></span>
+          </div>
         </div>
+        <p class="streak" id="streak" aria-label="Solve streak"></p>
         <details class="help">
           <summary>How to play</summary>
           <p>
             Your opponent has just moved. Find the best reply, then keep finding the best move
             until the line ends. Any checkmate counts. A wrong move or a hint fails the puzzle,
-            but you can still finish it. Your rating adjusts after each puzzle and the next one
+            but you can still finish it, or retry from the start for practice. Your rating adjusts after each puzzle and the next one
             is picked to match it.
           </p>
           <p class="keys">
             Drag or tap a piece, then tap where it goes. Keyboard: arrows move around the board,
             <kbd>Enter</kbd> picks up and drops, <kbd>Esc</kbd> cancels, <kbd>H</kbd> hint,
-            <kbd>N</kbd> next puzzle.
+            <kbd>R</kbd> retry from the start, <kbd>N</kbd> next puzzle.
           </p>
         </details>
-      </header>
 
-      <p class="status" id="status" role="status" aria-live="polite">Loading puzzles…</p>
-
-      <div class="board-wrap">
+        <p class="status" id="status" role="status" aria-live="polite">Loading puzzles…</p>
         <div class="board" id="board"></div>
-      </div>
+        <div class="controls">
+          <button type="button" class="btn secondary" id="retry">Retry</button>
+          <button type="button" class="btn secondary" id="hint">Hint</button>
+          <button type="button" class="btn secondary" id="solution">Solution</button>
+          <button type="button" class="btn primary" id="next">Next puzzle</button>
+        </div>
+        <section class="results" id="results" hidden aria-labelledby="results-title"></section>
+      </section>
 
-      <div class="controls">
-        <button type="button" class="btn secondary" id="hint">Hint</button>
-        <button type="button" class="btn secondary" id="solution">Solution</button>
-        <button type="button" class="btn primary" id="next">Next puzzle</button>
-      </div>
+      <section class="view" id="view-openings" role="tabpanel" aria-labelledby="tab-openings" hidden>
+        <div id="op-picker" hidden>
+          <label class="search">
+            <span>Choose an opening to drill</span>
+            <input id="op-search" type="search" placeholder="Search, e.g. Sicilian Najdorf" autocomplete="off" />
+          </label>
+          <ul class="courses" id="op-courses" aria-label="Openings"></ul>
+        </div>
 
-      <section class="results" id="results" hidden aria-labelledby="results-title"></section>
+        <div id="op-drill" hidden>
+          <div class="course-bar">
+            <button type="button" class="course-name" id="op-change" aria-label="Change opening"></button>
+            <div class="side" role="radiogroup" aria-label="Play as">
+              <button type="button" role="radio" data-side="w">White</button>
+              <button type="button" role="radio" data-side="b">Black</button>
+            </div>
+          </div>
+          <p class="progress" id="op-progress"></p>
+          <details class="help">
+            <summary>How drills work</summary>
+            <p>
+              Each drill is one named line. Play your side's moves; the opponent's replies are
+              automatic. New lines are shown to you first, then tested from memory. Perfect runs
+              move a line up a level and push its next review further away (1, 3, 7, 14, 30
+              days); a mistake sends it back to be reviewed again today. A move from a different
+              known line isn't counted as a mistake.
+            </p>
+            <p class="keys"><kbd>H</kbd> hint, <kbd>N</kbd> next line.</p>
+          </details>
+          <p class="line-name" id="op-line"></p>
+          <p class="status" id="op-status" role="status" aria-live="polite"></p>
+          <div class="board" id="op-board"></div>
+          <div class="controls">
+            <button type="button" class="btn secondary" id="op-hint">Hint</button>
+            <button type="button" class="btn primary" id="op-next">Next line</button>
+          </div>
+          <section class="results" id="op-results" hidden aria-labelledby="op-results-title"></section>
+        </div>
+      </section>
     </main>
     <script type="module" src="/src/ui/main.ts"></script>
   </body>
