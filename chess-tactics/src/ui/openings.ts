@@ -28,6 +28,7 @@ import { cardsFor, recordDrill, restoreProgress } from '../logic/openings/progre
 import { drillShareText, nextReviewText } from '../logic/openings/share';
 import { MAX_BOX, courseProgress, pickNextLine } from '../logic/openings/srs';
 import { LEVEL_LABEL, LEVEL_ORDER, levelOf } from '../logic/openings/levels';
+import type { Level } from '../logic/openings/levels';
 import type { Card, Color, Course, OpeningLine, OpeningRow } from '../logic/openings/types';
 import { parseUci, playUci } from '../logic/puzzle';
 import type { UciMove } from '../logic/puzzle';
@@ -35,6 +36,7 @@ import type { Mark } from '../logic/types';
 import { createBoard } from './board';
 
 const PROGRESS_KEY = 'chess-tactics:v1:openings';
+const FOLDED_KEY = 'chess-tactics:v1:openings-folded';
 const REPLY_DELAY = 380;
 const WRONG_DELAY = 650;
 const GROUP_LIMIT = 40;
@@ -54,6 +56,9 @@ const nextBtn = $<HTMLButtonElement>('op-next');
 const resultsEl = $('op-results');
 
 let progress = restoreProgress(loadJSON<unknown>(PROGRESS_KEY, null));
+const folded = new Set<Level>(
+  loadJSON<unknown[]>(FOLDED_KEY, []).filter((l): l is Level => LEVEL_ORDER.includes(l as Level)),
+);
 let courses: Course[] = [];
 let book: BookLookup = () => null;
 const familyLines = new Map<string, OpeningLine[]>();
@@ -130,11 +135,17 @@ function renderPicker(): void {
   for (const level of LEVEL_ORDER) {
     const group = list.filter((c) => levelOf(c.key) === level);
     if (!group.length) continue;
-    const section = document.createElement('section');
+    const section = document.createElement('details');
     section.className = 'course-group';
-    const headingId = `op-level-${level}`;
-    section.setAttribute('aria-labelledby', headingId);
-    section.innerHTML = `<h2 id="${headingId}">${LEVEL_LABEL[level]} <span>${group.length}</span></h2>`;
+    section.innerHTML = `<summary><h2>${LEVEL_LABEL[level]} <span>${group.length}</span></h2></summary>`;
+    // Searching opens every section so matches are never hidden; only folds made while browsing are remembered.
+    section.open = !!query || !folded.has(level);
+    section.addEventListener('toggle', () => {
+      if (searchInput.value.trim()) return;
+      if (section.open) folded.delete(level);
+      else folded.add(level);
+      saveJSON(FOLDED_KEY, [...folded]);
+    });
     const ul = document.createElement('ul');
     ul.className = 'courses';
     for (const c of group.slice(0, GROUP_LIMIT)) ul.appendChild(courseItem(c, t));

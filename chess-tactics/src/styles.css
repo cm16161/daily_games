@@ -171,11 +171,45 @@ body {
 .course-groups {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 10px;
+}
+
+.course-group[open] {
+  margin-bottom: 8px;
+}
+
+.course-group summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  margin-bottom: 4px;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 8px;
+}
+
+.course-group summary::-webkit-details-marker {
+  display: none;
+}
+
+.course-group summary::before {
+  content: '▸';
+  color: var(--muted);
+  transition: transform 120ms ease-out;
+}
+
+.course-group[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.course-group summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
 }
 
 .course-group h2 {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.06em;
