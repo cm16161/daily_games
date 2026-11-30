@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#121722" />
+    <title>Chess Tactics</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="top">
+        <div class="title-row">
+          <h1>Chess Tactics</h1>
+          <div class="rating" aria-label="Your puzzle rating">
+            <span id="rating">1500</span>
+            <span id="rating-delta" class="delta"></span>
+          </div>
+        </div>
+        <div class="toolbar">
+          <label class="theme">
+            <span>Theme</span>
+            <select id="theme"></select>
+          </label>
+          <span class="streak" id="streak" aria-label="Solve streak"></span>
+        </div>
+        <details class="help">
+          <summary>How to play</summary>
+          <p>
+            Your opponent has just moved. Find the best reply, then keep finding the best move
+            until the line ends. Any checkmate counts. A wrong move or a hint fails the puzzle,
+            but you can still finish it. Your rating adjusts after each puzzle and the next one
+            is picked to match it.
+          </p>
+          <p class="keys">
+            Drag or tap a piece, then tap where it goes. Keyboard: arrows move around the board,
+            <kbd>Enter</kbd> picks up and drops, <kbd>Esc</kbd> cancels, <kbd>H</kbd> hint,
+            <kbd>N</kbd> next puzzle.
+          </p>
+        </details>
+      </header>
+
+      <p class="status" id="status" role="status" aria-live="polite">Loading puzzles…</p>
+
+      <div class="board-wrap">
+        <div class="board" id="board"></div>
+      </div>
+
+      <div class="controls">
+        <button type="button" class="btn secondary" id="hint">Hint</button>
+        <button type="button" class="btn secondary" id="solution">Solution</button>
+        <button type="button" class="btn primary" id="next">Next puzzle</button>
+      </div>
+
+      <section class="results" id="results" hidden aria-labelledby="results-title"></section>
+    </main>
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>

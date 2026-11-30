@@ -22,10 +22,17 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: mirror-bounce/package-lock.json
+          cache-dependency-path: |
+            mirror-bounce/package-lock.json
+            chess-tactics/package-lock.json
       - run: npm ci && npm test && npm run build
         working-directory: mirror-bounce
-      - run: mkdir -p _site && cp -r mirror-bounce/dist _site/mirror-bounce
+      - run: npm ci && npm test && npm run build
+        working-directory: chess-tactics
+      - run: |
+          mkdir -p _site
+          cp -r mirror-bounce/dist _site/mirror-bounce
+          cp -r chess-tactics/dist _site/chess-tactics
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
