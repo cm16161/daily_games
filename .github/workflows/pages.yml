@@ -24,15 +24,18 @@ jobs:
           cache: npm
           cache-dependency-path: |
             mirror-bounce/package-lock.json
-            chess-tactics/package-lock.json
+            chess-trainer/package-lock.json
       - run: npm ci && npm test && npm run build
         working-directory: mirror-bounce
       - run: npm ci && npm test && npm run build
-        working-directory: chess-tactics
+        working-directory: chess-trainer
       - run: |
           mkdir -p _site
           cp -r mirror-bounce/dist _site/mirror-bounce
-          cp -r chess-tactics/dist _site/chess-tactics
+          cp -r chess-trainer/dist _site/chess-trainer
+          # The app used to live at /chess-tactics/; keep old links working.
+          mkdir -p _site/chess-tactics
+          printf '%s\n' '<!doctype html><meta charset="utf-8"><title>Chess Trainer</title><meta http-equiv="refresh" content="0; url=../chess-trainer/"><link rel="canonical" href="../chess-trainer/"><p>Moved to <a href="../chess-trainer/">Chess Trainer</a>.</p>' > _site/chess-tactics/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
