@@ -16,7 +16,7 @@ const attempt = (over: Partial<Attempt> = {}): Attempt => ({
 
 describe('shareText', () => {
   it('summarises a solve', () => {
-    expect(shareText(attempt())).toBe('♟ Chess Tactics\nPuzzle 1433 · Solved in 0:42\n✅✅\nRating 1508 (+8)');
+    expect(shareText(attempt())).toBe('♟ Chess Trainer\nPuzzle 1433 · Solved in 0:42\n✅✅\nRating 1508 (+8)');
   });
 
   it('shows misses and hints', () => {
@@ -42,7 +42,7 @@ describe('sessionText', () => {
       attempt({ result: 'failed', ratingBefore: 1508, ratingDelta: -10 }),
       attempt({ ratingBefore: 1498, ratingDelta: 7 }),
     ]);
-    expect(t).toBe('♟ Chess Tactics — 3 puzzles\n2 solved · 1 failed\n🟩🟥🟩\nRating 1500 → 1505 (+5)');
+    expect(t).toBe('♟ Chess Trainer — 3 puzzles\n2 solved · 1 failed\n🟩🟥🟩\nRating 1500 → 1505 (+5)');
   });
 
   it('wraps every 10 puzzles', () => {

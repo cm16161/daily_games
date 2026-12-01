@@ -1,4 +1,4 @@
-# Chess Tactics
+# Chess Trainer
 
 Unlimited chess practice. Unlike the other games in this repo there is no daily
 puzzle.

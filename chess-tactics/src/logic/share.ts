@@ -11,7 +11,7 @@ export function signed(n: number): string {
   return n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0';
 }
 
-export function shareText(a: Attempt, title = 'Chess Tactics'): string {
+export function shareText(a: Attempt, title = 'Chess Trainer'): string {
   const marks = a.marks.map((m) => MARK_EMOJI[m]).join('');
   const verdict = a.result === 'solved' ? 'Solved' : 'Failed';
   return [
@@ -22,7 +22,7 @@ export function shareText(a: Attempt, title = 'Chess Tactics'): string {
   ].join('\n');
 }
 
-export function sessionText(attempts: readonly Attempt[], title = 'Chess Tactics'): string {
+export function sessionText(attempts: readonly Attempt[], title = 'Chess Trainer'): string {
   if (!attempts.length) return `♟ ${title} — no puzzles yet`;
   const solved = attempts.filter((a) => a.result === 'solved').length;
   const start = attempts[0].ratingBefore;

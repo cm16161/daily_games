@@ -40,7 +40,7 @@ export const puzzles = createTrainer(document.getElementById('puzzles-trainer')!
     ['veryLong', 'Very long (4+ moves)'],
   ],
   ratingLabel: 'Your puzzle rating',
-  shareTitle: 'Chess Tactics',
+  shareTitle: 'Chess Trainer',
   helpHtml: `<p>
     Your opponent has just moved. Find the best reply, then keep finding the best move until
     the line ends. Any checkmate counts. A wrong move or a hint fails the puzzle, but you can

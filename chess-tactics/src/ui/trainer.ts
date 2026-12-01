@@ -34,7 +34,7 @@ export interface TrainerConfig {
   /** [theme tag, label]; '' means no filter. */
   filters: readonly [string, string][];
   ratingLabel: string;
-  /** Title used in copied results, e.g. "Chess Tactics". */
+  /** Title used in copied results, e.g. "Chess Trainer". */
   shareTitle: string;
   helpHtml: string;
 }
