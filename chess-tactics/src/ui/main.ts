@@ -1,10 +1,11 @@
 import { loadJSON, saveJSON } from '@shared/storage';
+import { setEndingsActive } from './endings';
 import { setOpeningsActive } from './openings';
-import { setTacticsActive } from './tactics';
+import { puzzles } from './puzzles';
 
-type Mode = 'puzzles' | 'openings';
+type Mode = 'puzzles' | 'openings' | 'endings';
 const MODE_KEY = 'chess-tactics:v1:mode';
-const MODES: Mode[] = ['puzzles', 'openings'];
+const MODES: Mode[] = ['puzzles', 'openings', 'endings'];
 
 const tab = (m: Mode) => document.getElementById(`tab-${m}`) as HTMLButtonElement;
 const view = (m: Mode) => document.getElementById(`view-${m}`) as HTMLElement;
@@ -16,8 +17,9 @@ function show(mode: Mode): void {
     tab(m).tabIndex = on ? 0 : -1;
     view(m).hidden = !on;
   }
-  setTacticsActive(mode === 'puzzles');
+  puzzles.setActive(mode === 'puzzles');
   setOpeningsActive(mode === 'openings');
+  setEndingsActive(mode === 'endings');
   saveJSON(MODE_KEY, mode);
 }
 

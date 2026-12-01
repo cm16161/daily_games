@@ -4,10 +4,10 @@ import { parseRow } from '../src/logic/puzzle';
 import { needsReply, opponentReply, playerMove, startPuzzle } from '../src/logic/state';
 import type { PuzzleRow } from '../src/logic/types';
 
-const dir = new URL('../public/puzzles/', import.meta.url);
-const files = readdirSync(dir).filter((f) => /^r\d+\.json$/.test(f));
+describe.each(['puzzles', 'endgame-puzzles'])('bundled puzzle data: %s', (folder) => {
+  const dir = new URL(`../public/${folder}/`, import.meta.url);
+  const files = readdirSync(dir).filter((f) => /^r\d+\.json$/.test(f));
 
-describe('bundled puzzle data', () => {
   it('has an index matching the bucket files', () => {
     const index = JSON.parse(readFileSync(new URL('index.json', dir), 'utf8'));
     expect(Object.keys(index.buckets).map((b) => `r${b}.json`).sort()).toEqual([...files].sort());

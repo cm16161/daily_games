@@ -120,7 +120,10 @@ body {
 }
 
 #op-picker,
-#op-drill {
+#op-drill,
+#eg-list,
+#eg-lesson,
+.trainer {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -316,6 +319,29 @@ body {
   margin: -6px 0 0;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.list-title {
+  margin: 0;
+  font-weight: 650;
+}
+
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.idea {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 4px 14px;
+  font-size: 0.95rem;
+}
+
+.idea p {
+  margin: 10px 0;
 }
 
 .line-name {

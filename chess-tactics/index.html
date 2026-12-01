@@ -14,45 +14,12 @@
         <div class="tabs" role="tablist" aria-label="Mode">
           <button type="button" role="tab" id="tab-puzzles" aria-controls="view-puzzles">Puzzles</button>
           <button type="button" role="tab" id="tab-openings" aria-controls="view-openings">Openings</button>
+          <button type="button" role="tab" id="tab-endings" aria-controls="view-endings">Endings</button>
         </div>
       </header>
 
       <section class="view" id="view-puzzles" role="tabpanel" aria-labelledby="tab-puzzles" hidden>
-        <div class="toolbar">
-          <label class="theme">
-            <span>Theme</span>
-            <select id="theme"></select>
-          </label>
-          <div class="rating" aria-label="Your puzzle rating">
-            <span id="rating">1500</span>
-            <span id="rating-delta" class="delta"></span>
-          </div>
-        </div>
-        <p class="streak" id="streak" aria-label="Solve streak"></p>
-        <details class="help">
-          <summary>How to play</summary>
-          <p>
-            Your opponent has just moved. Find the best reply, then keep finding the best move
-            until the line ends. Any checkmate counts. A wrong move or a hint fails the puzzle,
-            but you can still finish it, or retry from the start for practice. Your rating adjusts after each puzzle and the next one
-            is picked to match it.
-          </p>
-          <p class="keys">
-            Drag or tap a piece, then tap where it goes. Keyboard: arrows move around the board,
-            <kbd>Enter</kbd> picks up and drops, <kbd>Esc</kbd> cancels, <kbd>H</kbd> hint,
-            <kbd>R</kbd> retry from the start, <kbd>N</kbd> next puzzle.
-          </p>
-        </details>
-
-        <p class="status" id="status" role="status" aria-live="polite">Loading puzzles…</p>
-        <div class="board" id="board"></div>
-        <div class="controls">
-          <button type="button" class="btn secondary" id="retry">Retry</button>
-          <button type="button" class="btn secondary" id="hint">Hint</button>
-          <button type="button" class="btn secondary" id="solution">Solution</button>
-          <button type="button" class="btn primary" id="next">Next puzzle</button>
-        </div>
-        <section class="results" id="results" hidden aria-labelledby="results-title"></section>
+        <div id="puzzles-trainer"></div>
       </section>
 
       <section class="view" id="view-openings" role="tabpanel" aria-labelledby="tab-openings" hidden>
@@ -95,6 +62,38 @@
           </div>
           <section class="results" id="op-results" hidden aria-labelledby="op-results-title"></section>
         </div>
+      </section>
+
+      <section class="view" id="view-endings" role="tabpanel" aria-labelledby="tab-endings" hidden>
+        <div id="eg-mode"></div>
+        <div id="eg-kind" hidden></div>
+
+        <div id="eg-list" hidden>
+          <p class="list-title" id="eg-list-title">Choose a lesson</p>
+          <div class="course-groups" id="eg-lessons"></div>
+          <p class="note">
+            Moves in lessons and drills are checked live against the Lichess endgame tablebase,
+            so these need an internet connection.
+          </p>
+        </div>
+
+        <div id="eg-lesson" hidden>
+          <div class="course-bar">
+            <button type="button" class="course-name" id="eg-back" aria-label="Back to the lesson list"></button>
+          </div>
+          <p class="progress" id="eg-goal"></p>
+          <div id="eg-idea"></div>
+          <p class="status" id="eg-status" role="status" aria-live="polite"></p>
+          <div class="board" id="eg-board"></div>
+          <div class="controls">
+            <button type="button" class="btn secondary" id="eg-hint">Hint</button>
+            <button type="button" class="btn secondary" id="eg-restart">Restart</button>
+            <button type="button" class="btn primary" id="eg-next">Next lesson</button>
+          </div>
+          <section class="results" id="eg-results" hidden aria-labelledby="eg-results-title"></section>
+        </div>
+
+        <div id="eg-puzzles" hidden></div>
       </section>
     </main>
     <script type="module" src="/src/ui/main.ts"></script>

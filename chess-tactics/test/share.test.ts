@@ -25,6 +25,11 @@ describe('shareText', () => {
     expect(t).toContain('Rating 1488 (−12)');
   });
 
+  it('uses the given title', () => {
+    expect(shareText(attempt(), 'Endgame puzzles').split('\n')[0]).toBe('♟ Endgame puzzles');
+    expect(sessionText([], 'Endgame puzzles')).toBe('♟ Endgame puzzles — no puzzles yet');
+  });
+
   it('never contains moves or squares', () => {
     expect(shareText(attempt())).not.toMatch(/[a-h][1-8]/);
   });

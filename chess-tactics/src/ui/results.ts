@@ -15,6 +15,7 @@ export function showResults(
   player: PlayerState,
   session: readonly Attempt[],
   today: string,
+  opts: { title: string; idPrefix: string },
 ): void {
   const solved = attempt.result === 'solved';
   const after = attempt.ratingBefore + attempt.ratingDelta;
@@ -24,7 +25,7 @@ export function showResults(
   const daily = currentStreak(player.daily, today);
 
   el.innerHTML = `
-    <h2 id="results-title">${solved ? 'Solved' : 'Failed'}</h2>
+    <h2 id="${opts.idPrefix}-results-title">${solved ? 'Solved' : 'Failed'}</h2>
     <dl class="breakdown">
       <div><dt>Your moves</dt><dd aria-label="${esc(attempt.marks.join(', '))}">${marks}</dd></div>
       <div><dt>Time</dt><dd>${formatTime(attempt.ms)}</dd></div>
@@ -47,7 +48,7 @@ export function showResults(
   const note = el.querySelector<HTMLElement>('.copied')!;
   el.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-      const text = btn.dataset.copy === 'one' ? shareText(attempt) : sessionText(session);
+      const text = btn.dataset.copy === 'one' ? shareText(attempt, opts.title) : sessionText(session, opts.title);
       note.textContent = (await copyText(text)) ? 'Copied to clipboard.' : 'Copy failed — select and copy manually.';
     });
   });
