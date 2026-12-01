@@ -8,6 +8,9 @@ puzzle.
 - **Openings:** *Learn* new named lines with the moves shown; *Practice* them from
   memory with spaced repetition (review after 1, 3, 7, 14 and 30 days; a mistake sends
   the line back for review today).
+- **Midgame:** *Learn* 12 tactical motifs (fork, pin, skewer, …), each with three
+  worked examples that explain every move; *Practice* with rated middlegame puzzles
+  filtered by motif (a separate midgame rating).
 - **Endings:** *Learn* 15 theory lessons (basic mates, pawn and rook endings) with the
   best move shown; *Practice* them unaided for stars, or play rated endgame puzzles
   (a separate endgame rating). Lesson moves are checked live against the
@@ -15,14 +18,15 @@ puzzle.
 
 ## Puzzle data
 
-`public/puzzles/` and `public/endgame-puzzles/` are generated from the
+`public/puzzles/`, `public/middlegame-puzzles/`, `public/endgame-puzzles/` and the
+motif lessons' worked examples (`public/lesson-examples.json`) are generated from the
 [Lichess puzzle database](https://database.lichess.org/#puzzles) (CC0) and committed
 so builds don't need the ~300 MB dump. To regenerate:
 
 ```sh
 curl -LO https://database.lichess.org/lichess_db_puzzle.csv.zst
 zstd -d lichess_db_puzzle.csv.zst
-npm run build:puzzles -- lichess_db_puzzle.csv [puzzles] [endgame-puzzles]
+npm run build:puzzles -- lichess_db_puzzle.csv [puzzles] [middlegame-puzzles] [endgame-puzzles] [lesson-examples]
 ```
 
 Name the sets to rebuild; a newer dump changes their contents. Filtering and sample

@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build:puzzles": "node scripts/build-puzzles.mjs",
+    "build:puzzles": "vite-node scripts/build-puzzles.ts",
     "build:openings": "node scripts/build-openings.mjs"
   },
   "devDependencies": {

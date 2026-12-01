@@ -4,7 +4,7 @@ import { parseRow } from '../src/logic/puzzle';
 import { needsReply, opponentReply, playerMove, startPuzzle } from '../src/logic/state';
 import type { PuzzleRow } from '../src/logic/types';
 
-describe.each(['puzzles', 'endgame-puzzles'])('bundled puzzle data: %s', (folder) => {
+describe.each(['puzzles', 'endgame-puzzles', 'middlegame-puzzles'])('bundled puzzle data: %s', (folder) => {
   const dir = new URL(`../public/${folder}/`, import.meta.url);
   const files = readdirSync(dir).filter((f) => /^r\d+\.json$/.test(f));
 

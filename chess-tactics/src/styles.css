@@ -72,7 +72,8 @@ body {
 }
 
 .tabs {
-  display: inline-flex;
+  display: flex;
+  flex: 1 1 100%;
   padding: 3px;
   border-radius: 10px;
   background: var(--panel);
@@ -91,6 +92,13 @@ body {
   min-height: 40px;
   border-radius: 8px;
   cursor: pointer;
+}
+
+.tabs [role='tab'] {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 4px;
+  font-size: 0.9rem;
 }
 
 .tabs [aria-selected='true'],
@@ -123,6 +131,8 @@ body {
 #op-drill,
 #eg-list,
 #eg-lesson,
+#mg-list,
+#mg-lesson,
 .trainer {
   display: flex;
   flex-direction: column;
@@ -319,6 +329,27 @@ body {
   margin: -6px 0 0;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.steps {
+  margin: 0;
+  padding-left: 1.6em;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.95rem;
+}
+
+.steps:empty {
+  display: none;
+}
+
+.steps .theirs {
+  color: var(--muted);
+}
+
+.steps .mine {
+  font-weight: 600;
 }
 
 .list-title {

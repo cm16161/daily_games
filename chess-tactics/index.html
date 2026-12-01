@@ -14,6 +14,7 @@
         <div class="tabs" role="tablist" aria-label="Mode">
           <button type="button" role="tab" id="tab-puzzles" aria-controls="view-puzzles">Puzzles</button>
           <button type="button" role="tab" id="tab-openings" aria-controls="view-openings">Openings</button>
+          <button type="button" role="tab" id="tab-midgame" aria-controls="view-midgame">Midgame</button>
           <button type="button" role="tab" id="tab-endings" aria-controls="view-endings">Endings</button>
         </div>
       </header>
@@ -62,6 +63,32 @@
           </div>
           <section class="results" id="op-results" hidden aria-labelledby="op-results-title"></section>
         </div>
+      </section>
+
+      <section class="view" id="view-midgame" role="tabpanel" aria-labelledby="tab-midgame" hidden>
+        <div id="mg-mode"></div>
+
+        <div id="mg-list" hidden>
+          <p class="list-title">Choose a motif to learn</p>
+          <ul class="courses" id="mg-motifs"></ul>
+        </div>
+
+        <div id="mg-lesson" hidden>
+          <div class="course-bar">
+            <button type="button" class="course-name" id="mg-back" aria-label="Back to the motif list"></button>
+          </div>
+          <p class="progress" id="mg-progress"></p>
+          <div id="mg-idea"></div>
+          <p class="status" id="mg-status" role="status" aria-live="polite"></p>
+          <div class="board" id="mg-board"></div>
+          <ol class="steps" id="mg-steps" aria-label="Moves so far"></ol>
+          <div class="controls">
+            <button type="button" class="btn primary" id="mg-next" hidden>Next example</button>
+            <button type="button" class="btn primary" id="mg-practise" hidden>Practise this motif</button>
+          </div>
+        </div>
+
+        <div id="mg-practice" hidden></div>
       </section>
 
       <section class="view" id="view-endings" role="tabpanel" aria-labelledby="tab-endings" hidden>
