@@ -1,5 +1,5 @@
 import { addDays } from '@shared/date';
-import type { Box, Card, OpeningLine } from './types';
+import type { Box, Card, Color, OpeningLine } from './types';
 
 /** Days until the next review after reaching each box. */
 export const INTERVALS: readonly number[] = [0, 1, 3, 7, 14, 30];
@@ -25,46 +25,43 @@ export function isDue(card: Card, today: string): boolean {
   return card.due <= today;
 }
 
-export interface Pick {
-  line: OpeningLine;
-  isNew: boolean;
-}
-
-/**
- * Most overdue line first, then a new line (shortest first, so main lines
- * come before their sub-variations). `avoid` (the line just played) is only
- * picked again when nothing else is available, so a freshly learned line is
- * tested after something else rather than straight away. With `ahead`, falls
- * back to the line due soonest so the player can keep practising.
- */
-export function pickNextLine(
+/** Shortest unseen line first, so main lines come before their sub-variations. */
+export function pickNewLine(
   lines: readonly OpeningLine[],
   cards: Readonly<Record<string, Card>>,
-  today: string,
-  opts: { avoid?: string | null; ahead?: boolean } = {},
-): Pick | null {
-  const byDue = (a: OpeningLine, b: OpeningLine) => {
-    const ca = cards[a.id]!;
-    const cb = cards[b.id]!;
-    return ca.due.localeCompare(cb.due) || ca.box - cb.box || a.moves.length - b.moves.length;
-  };
-  const due = lines.filter((l) => cards[l.id] && isDue(cards[l.id], today)).sort(byDue);
-  const dueOther = due.filter((l) => l.id !== opts.avoid);
-  if (dueOther.length) return { line: dueOther[0], isNew: false };
-
+): OpeningLine | null {
   const fresh = lines
     .filter((l) => !cards[l.id])
     .sort((a, b) => a.moves.length - b.moves.length || a.name.localeCompare(b.name));
-  if (fresh.length) return { line: fresh[0], isNew: true };
+  return fresh[0] ?? null;
+}
 
-  if (due.length) return { line: due[0], isNew: false };
+export interface ReviewItem {
+  line: OpeningLine;
+  side: Color;
+  card: Card;
+}
 
-  if (opts.ahead) {
-    const known = lines.filter((l) => cards[l.id]).sort(byDue);
-    const other = known.find((l) => l.id !== opts.avoid);
-    if (known.length) return { line: other ?? known[0], isNew: false };
-  }
-  return null;
+export function reviewKey(item: ReviewItem): string {
+  return `${item.line.id}:${item.side}`;
+}
+
+/**
+ * Most overdue first. `avoid` (the item just played) is only repeated when
+ * nothing else is due. With `ahead`, falls back to whatever is due soonest
+ * so the player can keep practising when nothing is due.
+ */
+export function pickReview(
+  items: readonly ReviewItem[],
+  today: string,
+  opts: { avoid?: string | null; ahead?: boolean } = {},
+): ReviewItem | null {
+  const sorted = [...items].sort(
+    (a, b) =>
+      a.card.due.localeCompare(b.card.due) || a.card.box - b.card.box || a.line.moves.length - b.line.moves.length,
+  );
+  const pool = opts.ahead ? sorted : sorted.filter((i) => isDue(i.card, today));
+  return pool.find((i) => reviewKey(i) !== opts.avoid) ?? pool[0] ?? null;
 }
 
 export interface CourseProgress {

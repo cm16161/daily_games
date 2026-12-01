@@ -1,7 +1,8 @@
 import { isPerfect } from './drill';
 import type { DrillState } from './drill';
 import { reviewCard } from './srs';
-import type { Card, Color, OpeningsProgress } from './types';
+import type { ReviewItem } from './srs';
+import type { Card, Color, OpeningLine, OpeningsProgress } from './types';
 
 export function cardKey(lineId: string, side: Color): string {
   return `${lineId}:${side}`;
@@ -42,4 +43,15 @@ export function recordDrill(
   const learned = s.learn && !prev;
   const card = reviewCard(learned ? undefined : prev, isPerfect(s), today);
   return { progress: { ...p, cards: { ...p.cards, [key]: card } }, card, learned };
+}
+
+/** Every learned line (either side) as a review item; cards for lines no longer in the catalogue are skipped. */
+export function reviewItems(p: OpeningsProgress, linesById: ReadonlyMap<string, OpeningLine>): ReviewItem[] {
+  const items: ReviewItem[] = [];
+  for (const [key, card] of Object.entries(p.cards)) {
+    const [id, side] = key.split(':');
+    const line = linesById.get(id);
+    if (line && (side === 'w' || side === 'b')) items.push({ line, side, card });
+  }
+  return items;
 }

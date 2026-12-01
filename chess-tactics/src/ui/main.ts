@@ -2,9 +2,9 @@ import { loadJSON, saveJSON } from '@shared/storage';
 import { setOpeningsActive } from './openings';
 import { setTacticsActive } from './tactics';
 
-type Mode = 'tactics' | 'openings';
+type Mode = 'puzzles' | 'openings';
 const MODE_KEY = 'chess-tactics:v1:mode';
-const MODES: Mode[] = ['tactics', 'openings'];
+const MODES: Mode[] = ['puzzles', 'openings'];
 
 const tab = (m: Mode) => document.getElementById(`tab-${m}`) as HTMLButtonElement;
 const view = (m: Mode) => document.getElementById(`view-${m}`) as HTMLElement;
@@ -16,7 +16,7 @@ function show(mode: Mode): void {
     tab(m).tabIndex = on ? 0 : -1;
     view(m).hidden = !on;
   }
-  setTacticsActive(mode === 'tactics');
+  setTacticsActive(mode === 'puzzles');
   setOpeningsActive(mode === 'openings');
   saveJSON(MODE_KEY, mode);
 }
@@ -26,11 +26,13 @@ for (const m of MODES) {
   tab(m).addEventListener('keydown', (e) => {
     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
     e.preventDefault();
-    const next = MODES[(MODES.indexOf(m) + 1) % MODES.length];
+    const step = e.key === 'ArrowRight' ? 1 : -1;
+    const next = MODES[(MODES.indexOf(m) + step + MODES.length) % MODES.length];
     show(next);
     tab(next).focus();
   });
 }
 
-const saved = loadJSON<string>(MODE_KEY, 'tactics');
-show(MODES.includes(saved as Mode) ? (saved as Mode) : 'tactics');
+// 'tactics' was the Puzzles tab's name before the tabs were split by subject.
+const saved = loadJSON<string>(MODE_KEY, 'puzzles').replace(/^tactics$/, 'puzzles');
+show(MODES.includes(saved as Mode) ? (saved as Mode) : 'puzzles');

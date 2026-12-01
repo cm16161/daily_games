@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { buildBook } from '../../src/logic/openings/catalog';
 import { drillMove, needsReply, opponentReply, startDrill } from '../../src/logic/openings/drill';
 import type { DrillState } from '../../src/logic/openings/drill';
-import { cardsFor, newProgress, recordDrill, restoreProgress } from '../../src/logic/openings/progress';
+import { cardsFor, newProgress, recordDrill, restoreProgress, reviewItems } from '../../src/logic/openings/progress';
 import { drillShareText, nextReviewText } from '../../src/logic/openings/share';
 import { CATALOG, ITALIAN } from './fixtures';
 
 const T = '2026-12-01';
+const card0 = { box: 0 as const, due: T, reps: 1, lapses: 0 };
 const book = buildBook(CATALOG);
 
 function run(learn: boolean, mistake = false): DrillState {
@@ -35,6 +36,14 @@ describe('cardsFor', () => {
     expect(Object.keys(p.cards)).toEqual(['it:w']);
     expect(Object.keys(cardsFor(p, 'w'))).toEqual(['it']);
     expect(cardsFor(p, 'b')).toEqual({});
+  });
+});
+
+describe('reviewItems', () => {
+  it('lists learned lines for both sides and skips unknown ids', () => {
+    const p = { ...newProgress(), cards: { 'it:w': card0, 'it:b': card0, 'gone:w': card0 } };
+    const items = reviewItems(p, new Map([['it', ITALIAN]]));
+    expect(items.map((i) => `${i.line.id}:${i.side}`)).toEqual(['it:w', 'it:b']);
   });
 });
 

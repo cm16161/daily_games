@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { courseProgress, pickNextLine, reviewCard } from '../../src/logic/openings/srs';
-import type { Card } from '../../src/logic/openings/types';
+import { courseProgress, pickNewLine, pickReview, reviewCard } from '../../src/logic/openings/srs';
+import type { ReviewItem } from '../../src/logic/openings/srs';
+import type { Card, OpeningLine } from '../../src/logic/openings/types';
 import { GIUOCO, ITALIAN, TWO_KNIGHTS } from './fixtures';
 
 const T = '2026-12-01';
@@ -28,40 +29,39 @@ describe('reviewCard', () => {
   });
 });
 
-describe('pickNextLine', () => {
-  const lines = [ITALIAN, GIUOCO, TWO_KNIGHTS];
-
-  it('starts with the shortest new line', () => {
-    expect(pickNextLine(lines, {}, T)).toEqual({ line: ITALIAN, isNew: true });
+describe('pickNewLine', () => {
+  it('picks the shortest unseen line', () => {
+    expect(pickNewLine([GIUOCO, TWO_KNIGHTS, ITALIAN], {})).toBe(ITALIAN);
+    expect(pickNewLine([GIUOCO, TWO_KNIGHTS, ITALIAN], { it: card(0, T) })).toBe(TWO_KNIGHTS);
   });
 
-  it('prefers due lines, most overdue first', () => {
-    const cards = { it: card(1, '2026-11-30'), gp: card(2, '2026-11-28'), tk: card(1, '2026-12-05') };
-    expect(pickNextLine(lines, cards, T)).toEqual({ line: GIUOCO, isNew: false });
+  it('returns null when every line has been seen', () => {
+    expect(pickNewLine([ITALIAN], { it: card(3, '2027-01-01') })).toBeNull();
+  });
+});
+
+describe('pickReview', () => {
+  const item = (line: OpeningLine, c: Card, side: 'w' | 'b' = 'w'): ReviewItem => ({ line, side, card: c });
+
+  it('picks the most overdue item', () => {
+    const items = [item(ITALIAN, card(1, '2026-11-30')), item(GIUOCO, card(2, '2026-11-28')), item(TWO_KNIGHTS, card(1, '2026-12-05'))];
+    expect(pickReview(items, T)!.line).toBe(GIUOCO);
   });
 
-  it('introduces new lines when nothing is due', () => {
-    const cards = { it: card(1, '2026-12-02') };
-    expect(pickNextLine(lines, cards, T)).toEqual({ line: TWO_KNIGHTS, isNew: true });
+  it('treats the same line on each side as separate items', () => {
+    const items = [item(ITALIAN, card(0, T), 'w'), item(ITALIAN, card(0, T), 'b')];
+    expect(pickReview(items, T, { avoid: 'it:w' })!.side).toBe('b');
   });
 
-  it('avoids repeating the last line when another is due', () => {
-    const cards = { it: card(0, T), gp: card(0, T) };
-    expect(pickNextLine(lines, cards, T, { avoid: 'it' })!.line).toBe(GIUOCO);
+  it('repeats the last item only when nothing else is due', () => {
+    expect(pickReview([item(ITALIAN, card(0, T))], T, { avoid: 'it:w' })!.line).toBe(ITALIAN);
   });
 
-  it('interleaves: a just-learned line waits behind a new line', () => {
-    expect(pickNextLine(lines, { it: card(0, T) }, T, { avoid: 'it' })).toEqual({ line: TWO_KNIGHTS, isNew: true });
-  });
-
-  it('repeats the last line when it is the only thing left', () => {
-    expect(pickNextLine([ITALIAN], { it: card(0, T) }, T, { avoid: 'it' })).toEqual({ line: ITALIAN, isNew: false });
-  });
-
-  it('returns null when all caught up, unless practising ahead', () => {
-    const cards = { it: card(2, '2026-12-09'), gp: card(1, '2026-12-03'), tk: card(3, '2026-12-20') };
-    expect(pickNextLine(lines, cards, T)).toBeNull();
-    expect(pickNextLine(lines, cards, T, { ahead: true })).toEqual({ line: GIUOCO, isNew: false });
+  it('returns null when nothing is due, unless practising ahead', () => {
+    const items = [item(ITALIAN, card(2, '2026-12-09')), item(GIUOCO, card(1, '2026-12-03'))];
+    expect(pickReview(items, T)).toBeNull();
+    expect(pickReview(items, T, { ahead: true })!.line).toBe(GIUOCO);
+    expect(pickReview([], T, { ahead: true })).toBeNull();
   });
 });
 

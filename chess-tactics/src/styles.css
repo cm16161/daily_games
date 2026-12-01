@@ -80,7 +80,7 @@ body {
 }
 
 .tabs [role='tab'],
-.side [role='radio'] {
+.segmented [role='radio'] {
   appearance: none;
   border: 0;
   background: transparent;
@@ -94,13 +94,13 @@ body {
 }
 
 .tabs [aria-selected='true'],
-.side [aria-checked='true'] {
+.segmented [aria-checked='true'] {
   background: var(--accent);
   color: var(--accent-ink);
 }
 
 .tabs [role='tab']:focus-visible,
-.side [role='radio']:focus-visible,
+.segmented [role='radio']:focus-visible,
 .course-name:focus-visible,
 .course:focus-visible,
 .search input:focus-visible {
@@ -295,7 +295,15 @@ body {
   color: var(--muted);
 }
 
-.side {
+.view > .segmented {
+  display: flex;
+}
+
+.view > .segmented [role='radio'] {
+  flex: 1;
+}
+
+.segmented {
   display: inline-flex;
   flex-shrink: 0;
   padding: 3px;

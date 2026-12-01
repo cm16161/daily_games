@@ -12,12 +12,12 @@
       <header class="top">
         <h1>Chess Tactics</h1>
         <div class="tabs" role="tablist" aria-label="Mode">
-          <button type="button" role="tab" id="tab-tactics" aria-controls="view-tactics">Tactics</button>
+          <button type="button" role="tab" id="tab-puzzles" aria-controls="view-puzzles">Puzzles</button>
           <button type="button" role="tab" id="tab-openings" aria-controls="view-openings">Openings</button>
         </div>
       </header>
 
-      <section class="view" id="view-tactics" role="tabpanel" aria-labelledby="tab-tactics" hidden>
+      <section class="view" id="view-puzzles" role="tabpanel" aria-labelledby="tab-puzzles" hidden>
         <div class="toolbar">
           <label class="theme">
             <span>Theme</span>
@@ -56,29 +56,31 @@
       </section>
 
       <section class="view" id="view-openings" role="tabpanel" aria-labelledby="tab-openings" hidden>
+        <div id="op-mode"></div>
+
         <div id="op-picker" hidden>
           <label class="search">
-            <span>Choose an opening to drill</span>
+            <span id="op-picker-label">Choose an opening to learn</span>
             <input id="op-search" type="search" placeholder="Search, e.g. Sicilian Najdorf" autocomplete="off" />
           </label>
           <div class="course-groups" id="op-courses"></div>
         </div>
 
         <div id="op-drill" hidden>
-          <div class="course-bar">
+          <div class="course-bar" id="op-learn-bar">
             <button type="button" class="course-name" id="op-change" aria-label="Change opening"></button>
-            <div class="side" role="radiogroup" aria-label="Play as">
-              <button type="button" role="radio" data-side="w">White</button>
-              <button type="button" role="radio" data-side="b">Black</button>
-            </div>
+            <div id="op-side"></div>
+          </div>
+          <div class="course-bar" id="op-practice-bar" hidden>
+            <button type="button" class="course-name" id="op-scope" aria-label="Change what to practise"></button>
           </div>
           <p class="progress" id="op-progress"></p>
           <details class="help">
-            <summary>How drills work</summary>
+            <summary>How it works</summary>
             <p>
-              Each drill is one named line. Play your side's moves; the opponent's replies are
-              automatic. New lines are shown to you first, then tested from memory. Perfect runs
-              move a line up a stage and push its next review further away (1, 3, 7, 14, 30
+              <b>Learn</b> walks you through new lines of an opening with every move highlighted.
+              Each line you learn goes into <b>Practice</b>, where you play it from memory. Perfect
+              runs move a line up a stage and push its next review further away (1, 3, 7, 14, 30
               days); a mistake sends it back to be reviewed again today. A move from a different
               known line isn't counted as a mistake.
             </p>
