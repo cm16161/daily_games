@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#121722" />
+    <meta name="description" content="Spaced-repetition trainer for the NeetCode 150 interview problems, with C++ solutions from brute force to optimal." />
+    <title>Algo Trainer</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="top">
+        <h1>Algo Trainer</h1>
+        <div class="tabs" role="tablist" aria-label="Mode">
+          <button type="button" role="tab" id="tab-learn" aria-controls="view-learn">Learn</button>
+          <button type="button" role="tab" id="tab-practice" aria-controls="view-practice">Practice</button>
+          <button type="button" role="tab" id="tab-progress" aria-controls="view-progress">Progress</button>
+        </div>
+      </header>
+
+      <section class="view" id="view-learn" role="tabpanel" aria-labelledby="tab-learn" hidden>
+        <div id="ln-list" class="stack">
+          <label class="search">
+            <span>Choose a problem to learn</span>
+            <input id="ln-search" type="search" placeholder="Search, e.g. two sum, heap, 238" autocomplete="off" />
+          </label>
+          <div id="ln-filter"></div>
+          <div class="course-groups" id="ln-groups"></div>
+        </div>
+
+        <div id="ln-lesson" class="stack" hidden>
+          <div class="course-bar">
+            <button type="button" class="course-name back" id="ln-back"></button>
+          </div>
+          <div class="lesson-head" id="ln-head"></div>
+          <ol class="stepper" id="ln-steps" aria-label="Lesson steps"></ol>
+          <article class="lesson-body" id="ln-body" aria-live="polite"></article>
+          <div class="controls">
+            <button type="button" class="btn secondary" id="ln-prev">Back</button>
+            <button type="button" class="btn primary" id="ln-next">Next</button>
+          </div>
+          <details class="help">
+            <summary>How it works</summary>
+            <p>
+              Each lesson goes from the problem and its core idea, through every approach from brute force to
+              optimal, to a recap. Finishing a lesson adds four cards to <b>Practice</b>: the technique, the
+              complexity, a key line of the optimal code, and writing the approach from memory.
+            </p>
+            <p>
+              Code is LeetCode-style C++17 and assumes <code>#include &lt;bits/stdc++.h&gt;</code>,
+              <code>using namespace std;</code> and LeetCode's <code>ListNode</code> / <code>TreeNode</code>.
+            </p>
+            <p class="keys"><kbd>←</kbd> <kbd>→</kbd> move between steps.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="view" id="view-practice" role="tabpanel" aria-labelledby="tab-practice" hidden>
+        <label class="scope">
+          <span>Practise</span>
+          <select id="pr-scope"></select>
+        </label>
+        <p class="progress" id="pr-progress"></p>
+        <div id="pr-card" class="stack"></div>
+        <section class="results" id="pr-results" hidden aria-labelledby="pr-results-title"></section>
+        <div class="controls" id="pr-controls"></div>
+        <details class="help">
+          <summary>How it works</summary>
+          <p>
+            Cards come back on a schedule: each correct answer moves a card up a stage and pushes its next
+            review further away (1, 3, 7, 14, 30 days). <b>Again</b> or a wrong answer brings it back today;
+            <b>Hard</b> keeps its stage; <b>Easy</b> skips one. A problem is mastered when all four of its
+            cards reach the last stage.
+          </p>
+          <p class="keys"><kbd>1</kbd>–<kbd>4</kbd> answer or grade, <kbd>Space</kbd> reveal, <kbd>N</kbd> next card.</p>
+        </details>
+      </section>
+
+      <section class="view" id="view-progress" role="tabpanel" aria-labelledby="tab-progress" hidden>
+        <div id="pg-summary"></div>
+        <div id="pg-patterns" class="pattern-table"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>
