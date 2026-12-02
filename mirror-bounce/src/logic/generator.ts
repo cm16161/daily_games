@@ -24,6 +24,7 @@ interface Walk {
   pathCells: Set<CellIdx>;
   /** Non-mirror cells of each straight segment, in beam order. */
   segments: CellIdx[][];
+  crossings: Set<CellIdx>;
   endObstacle: CellIdx | null;
 }
 
@@ -42,12 +43,30 @@ function randomEmitter(rng: Rng, n: number): Emitter {
   }
 }
 
+const H = 1;
+const V = 2;
+const MIRROR = 4;
+const axisOf = (dir: Dir) => (dir % 2 === 1 ? H : V);
+
 function randomWalk(rng: Rng, n: number, bounces: number): Walk | null {
   const emitter = randomEmitter(rng, n);
-  const pathCells = new Set<CellIdx>();
+  const use = new Map<CellIdx, number>();
   const segments: CellIdx[][] = [];
+  const crossings = new Set<CellIdx>();
   const inGrid = (r: number, c: number) => r >= 0 && r < n && c >= 0 && c < n;
-  const free = (r: number, c: number) => inGrid(r, c) && !pathCells.has(idx(r, c, n));
+  const free = (r: number, c: number) => inGrid(r, c) && !use.has(idx(r, c, n));
+  const passable = (r: number, c: number, d: Dir) => {
+    if (!inGrid(r, c)) return false;
+    const u = use.get(idx(r, c, n));
+    return u === undefined || u === (H + V) - axisOf(d);
+  };
+  const pass = (r: number, c: number, d: Dir) => {
+    const cell = idx(r, c, n);
+    const u = use.get(cell);
+    if (u !== undefined) crossings.add(cell);
+    use.set(cell, (u ?? 0) | axisOf(d));
+    return cell;
+  };
 
   let r = emitter.row;
   let c = emitter.col;
@@ -55,32 +74,30 @@ function randomWalk(rng: Rng, n: number, bounces: number): Walk | null {
 
   for (let b = 0; b < bounces; b++) {
     let run = 0;
-    while (free(r + DR[dir] * (run + 1), c + DC[dir] * (run + 1))) run++;
+    while (passable(r + DR[dir] * (run + 1), c + DC[dir] * (run + 1), dir)) run++;
     const seg: CellIdx[] = [];
     const steps = rng.int(1, Math.max(1, run));
     for (let s = 0; s < steps; s++) {
-      if (!free(r, c)) return null;
-      seg.push(idx(r, c, n));
-      pathCells.add(idx(r, c, n));
+      if (!passable(r, c, dir)) return null;
+      seg.push(pass(r, c, dir));
       r += DR[dir];
       c += DC[dir];
     }
     if (!free(r, c)) return null;
     const mirror: Mirror = rng.chance(0.5) ? '/' : '\\';
-    pathCells.add(idx(r, c, n));
+    use.set(idx(r, c, n), MIRROR);
     segments.push(seg);
     dir = reflect(dir, mirror);
     r += DR[dir];
     c += DC[dir];
-    if (!free(r, c)) return null;
+    if (!passable(r, c, dir)) return null;
   }
 
   const last: CellIdx[] = [];
   let endObstacle: CellIdx | null = null;
   const stopEarly = rng.chance(0.3);
-  while (free(r, c)) {
-    last.push(idx(r, c, n));
-    pathCells.add(idx(r, c, n));
+  while (passable(r, c, dir)) {
+    last.push(pass(r, c, dir));
     r += DR[dir];
     c += DC[dir];
     if (stopEarly && last.length >= 2 && free(r, c) && rng.chance(0.4)) {
@@ -90,12 +107,13 @@ function randomWalk(rng: Rng, n: number, bounces: number): Walk | null {
   }
   if (inGrid(r, c) && endObstacle == null) return null;
   segments.push(last);
-  return { emitter, pathCells, segments, endObstacle };
+  return { emitter, pathCells: new Set(use.keys()), segments, crossings, endObstacle };
 }
 
-function pickTargets(rng: Rng, segments: CellIdx[][]): CellIdx[] | null {
-  const last = segments[segments.length - 1];
-  const earlier = segments.slice(0, -1).filter((s) => s.length > 0);
+function pickTargets(rng: Rng, segments: CellIdx[][], crossings: Set<CellIdx>): CellIdx[] | null {
+  const open = segments.map((s) => s.filter((c) => !crossings.has(c)));
+  const last = open[open.length - 1];
+  const earlier = open.slice(0, -1).filter((s) => s.length > 0);
   if (last.length === 0 || earlier.length < TARGET_COUNT - 1) return null;
   const chosen = rng.shuffle(earlier).slice(0, TARGET_COUNT - 1);
   return [...chosen.map((s) => rng.pick(s)), rng.pick(last)];
@@ -115,7 +133,7 @@ export function generateCandidate(date: string, attempt: number, par?: number): 
   const bounces = par ?? rng.int(MIN_OPTIMAL, MAX_OPTIMAL);
   const walk = randomWalk(rng, n, bounces);
   if (!walk) return null;
-  const targets = pickTargets(rng, walk.segments);
+  const targets = pickTargets(rng, walk.segments, walk.crossings);
   if (!targets) return null;
 
   const obstacles = new Set<CellIdx>();

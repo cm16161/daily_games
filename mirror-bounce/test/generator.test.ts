@@ -58,6 +58,15 @@ describe('generatePuzzle', () => {
     expect(check?.optimalSolutionCount).toBe(1);
   });
 
+  it('sometimes needs the beam to cross its own path at right angles', () => {
+    const crossing = dates.filter((d) => {
+      const p = generatePuzzle(d);
+      const beam = simulateBeam(p, new Map(p.solution));
+      return new Set(beam.cells).size < beam.cells.length;
+    });
+    expect(crossing.length).toBeGreaterThan(dates.length / 4);
+  });
+
   it('mostly hits the daily par', () => {
     const hits = dates.filter((d) => generatePuzzle(d).optimalBounces === dailyPar(d)).length;
     expect(hits / dates.length).toBeGreaterThan(0.75);
