@@ -10,9 +10,7 @@ export interface BoardHandlers {
 }
 
 export interface BoardView {
-  render(mirrors: Mirrors, beam: BeamResult | null, locked: boolean): void;
-  showFiredBeam(beam: BeamResult, animate: boolean): Promise<void>;
-  clearFiredBeam(): void;
+  render(mirrors: Mirrors, beam: BeamResult, locked: boolean): void;
 }
 
 function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number>): SVGElementTagNameMap[K] {
@@ -22,9 +20,6 @@ function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, 
 }
 
 const pointsAttr = (pts: Point[]) => pts.map((p) => `${p.x},${p.y}`).join(' ');
-
-const polylineLength = (pts: Point[]) =>
-  pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - pts[i].x, p.y - pts[i].y), 0);
 
 function describeCell(p: Puzzle, cell: CellIdx, mirror: Mirror | undefined, hit: boolean): string {
   const where = `Row ${rowOf(cell, p.size) + 1}, column ${colOf(cell, p.size) + 1}`;
@@ -41,9 +36,8 @@ export function createBoard(root: HTMLElement, p: Puzzle, handlers: BoardHandler
   const staticLayer = el('g', {});
   const mirrorLayer = el('g', {});
   const targetLayer = el('g', {});
-  const preview = el('polyline', { class: 'svg-beam preview', points: '' });
-  const fired = el('polyline', { class: 'svg-beam fired', points: '' });
-  svg.append(staticLayer, preview, fired, mirrorLayer, targetLayer);
+  const beamLine = el('polyline', { class: 'svg-beam', points: '' });
+  svg.append(staticLayer, beamLine, mirrorLayer, targetLayer);
 
   for (let r = 0; r < n; r++) {
     for (let c = 0; c < n; c++) {
@@ -170,14 +164,10 @@ export function createBoard(root: HTMLElement, p: Puzzle, handlers: BoardHandler
     }
   };
 
-  let lastMirrors: Mirrors = new Map();
-  let lastHit: ReadonlySet<CellIdx> = new Set();
-
   return {
     render(mirrors, beam, isLocked) {
       locked = isLocked;
       root.classList.toggle('locked', locked);
-      lastMirrors = mirrors;
       mirrorLayer.replaceChildren(
         ...[...mirrors].map(([cell, m]) => {
           const x = colOf(cell, n);
@@ -187,52 +177,11 @@ export function createBoard(root: HTMLElement, p: Puzzle, handlers: BoardHandler
             : el('line', { x1: x + 0.18, y1: y + 0.18, x2: x + 0.82, y2: y + 0.82, class: 'svg-mirror' });
         }),
       );
-      preview.setAttribute('points', beam ? pointsAttr(beam.points) : '');
-      lastHit = beam?.targetsHit ?? new Set();
-      if (!fired.getAttribute('points')) setTargetsLit(lastHit);
+      beamLine.setAttribute('points', pointsAttr(beam.points));
+      setTargetsLit(beam.targetsHit);
       buttons.forEach((b, cell) => {
-        b.setAttribute('aria-label', describeCell(p, cell, lastMirrors.get(cell), lastHit.has(cell)));
+        b.setAttribute('aria-label', describeCell(p, cell, mirrors.get(cell), beam.targetsHit.has(cell)));
       });
-    },
-
-    showFiredBeam(beam, animate) {
-      fired.setAttribute('points', pointsAttr(beam.points));
-      preview.style.visibility = 'hidden';
-      const length = polylineLength(beam.points);
-      if (!animate || length === 0) {
-        fired.style.strokeDasharray = '';
-        fired.style.strokeDashoffset = '';
-        setTargetsLit(beam.targetsHit);
-        return Promise.resolve();
-      }
-      setTargetsLit(new Set());
-      const duration = Math.min(1800, Math.max(500, length * 70));
-      fired.style.transition = 'none';
-      fired.style.strokeDasharray = `${length}`;
-      fired.style.strokeDashoffset = `${length}`;
-      fired.getBoundingClientRect();
-      return new Promise((resolve) => {
-        const start = performance.now();
-        const step = (now: number) => {
-          const t = Math.min(1, (now - start) / duration);
-          fired.style.strokeDashoffset = `${length * (1 - t)}`;
-          if (t < 1) {
-            requestAnimationFrame(step);
-          } else {
-            setTargetsLit(beam.targetsHit);
-            resolve();
-          }
-        };
-        requestAnimationFrame(step);
-      });
-    },
-
-    clearFiredBeam() {
-      fired.setAttribute('points', '');
-      fired.style.strokeDasharray = '';
-      fired.style.strokeDashoffset = '';
-      preview.style.visibility = '';
-      setTargetsLit(lastHit);
     },
   };
 }

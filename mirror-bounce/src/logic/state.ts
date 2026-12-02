@@ -1,5 +1,4 @@
 import { simulateBeam } from './beam';
-import type { BeamResult } from './beam';
 import { computeScore } from './scoring';
 import type { Score } from './scoring';
 import type { CellIdx, Mirror, Mirrors, Puzzle } from './types';
@@ -57,15 +56,17 @@ export function elapsedMs(s: DayState, now: number): number {
   return s.startedAt == null ? 0 : Math.max(0, now - s.startedAt);
 }
 
-export function fire(p: Puzzle, s: DayState, now: number): { state: DayState; beam: BeamResult } {
+/**
+ * Completes the day once the beam lights every target. Over-par solves only count when the
+ * player explicitly accepts them, so they can keep improving towards par.
+ */
+export function complete(p: Puzzle, s: DayState, now: number, acceptOverPar = false): DayState {
+  if (s.result) return s;
   const beam = simulateBeam(p, mirrorMap(s));
-  if (s.result || !beam.solved) return { state: s, beam };
+  if (!beam.solved || (beam.bounces > p.optimalBounces && !acceptOverPar)) return s;
   const elapsed = elapsedMs(s, now);
   const score = computeScore({ bounces: beam.bounces, optimal: p.optimalBounces, elapsedMs: elapsed });
-  return {
-    state: { ...s, result: { ...score, bounces: beam.bounces, optimal: p.optimalBounces, elapsedMs: elapsed } },
-    beam,
-  };
+  return { ...s, result: { ...score, bounces: beam.bounces, optimal: p.optimalBounces, elapsedMs: elapsed } };
 }
 
 /** Accepts untrusted JSON from storage; anything malformed or from another day yields a fresh state. */

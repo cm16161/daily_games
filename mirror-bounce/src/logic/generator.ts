@@ -5,18 +5,18 @@ import { solve } from './solver';
 import { DC, DR, SIZE, idx } from './types';
 import type { CellIdx, Dir, Emitter, Mirror, Puzzle, PuzzleLayout } from './types';
 
-export const MIN_OPTIMAL = 3;
-export const MAX_OPTIMAL = 5;
-export const MAX_ATTEMPTS = 3000;
-const TARGET_COUNT = 3;
-const EXTRA_MIRRORS = 2;
+export const MIN_OPTIMAL = 5;
+export const MAX_OPTIMAL = 7;
+export const MAX_ATTEMPTS = 12000;
+export const TARGET_COUNT = 4;
+export const EXTRA_MIRRORS = 1;
 const OBSTACLES_MIN = 7;
 const OBSTACLES_MAX = 11;
 const NEAR_PATH_SHARE = 0.8;
 const PAR_WEIGHTS: readonly [number, number][] = [
-  [3, 0.3],
-  [4, 0.4],
-  [5, 0.3],
+  [5, 0.25],
+  [6, 0.35],
+  [7, 0.4],
 ];
 
 interface Walk {
@@ -174,18 +174,19 @@ export function dailyPar(date: string): number {
 }
 
 /**
- * Tries the day's target par first (unique optimum equal to the walk's bounce count). If that
- * never succeeds, settles for the first unique-optimal candidate of any par, then any candidate.
+ * Looks for a unique-optimal puzzle at the day's target par, stepping the par down when none
+ * turns up (par 7 often has no unique optimum). As a last resort, settles for the best candidate seen.
  */
 export function generatePuzzle(date: string): Puzzle {
-  const par = dailyPar(date);
   let fallback: Candidate | null = null;
-  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const cand = generateCandidate(date, attempt, par);
-    if (!cand || cand.optimalBounces < MIN_OPTIMAL) continue;
-    const unique = cand.solutionCount === 1;
-    if (unique && cand.optimalBounces === par) return toPuzzle(cand);
-    if (!fallback || (unique && fallback.solutionCount > 1)) fallback = cand;
+  for (let par = dailyPar(date); par >= MIN_OPTIMAL; par--) {
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      const cand = generateCandidate(date, attempt, par);
+      if (!cand || cand.optimalBounces < MIN_OPTIMAL) continue;
+      const unique = cand.solutionCount === 1;
+      if (unique && cand.optimalBounces === par) return toPuzzle(cand);
+      if (!fallback || (unique && fallback.solutionCount > 1)) fallback = cand;
+    }
   }
   if (fallback) return toPuzzle(fallback);
   throw new Error(`No puzzle could be generated for ${date}`);

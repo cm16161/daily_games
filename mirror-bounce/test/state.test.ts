@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { generatePuzzle } from '../src/logic/generator';
-import { cycleCell, elapsedMs, fire, freshState, restoreState, setCell } from '../src/logic/state';
+import { complete, cycleCell, elapsedMs, freshState, restoreState, setCell } from '../src/logic/state';
+import { idx } from '../src/logic/types';
 import type { Puzzle } from '../src/logic/types';
+import { layout } from './helpers';
 
 const p: Puzzle = generatePuzzle('2026-11-27');
 const free = [...Array(49).keys()].filter((c) => !p.targets.includes(c) && !p.obstacles.includes(c));
@@ -29,17 +31,34 @@ describe('state', () => {
     expect(setCell(p, s, free[0], '\\', 0).mirrors[0][1]).toBe('\\');
   });
 
-  it('only completes the day when the fired beam solves the puzzle', () => {
+  it('only completes the day when the beam lights every target', () => {
     const s0 = setCell(p, freshState(p.date), free[0], '/', 0);
-    expect(fire(p, s0, 5000).state.result).toBeUndefined();
+    expect(complete(p, s0, 5000)).toBe(s0);
+    expect(complete(p, s0, 5000, true)).toBe(s0);
 
     let s = freshState(p.date);
     for (const [cell, m] of p.solution) s = setCell(p, s, cell, m, 10_000);
-    const { state, beam } = fire(p, s, 70_000);
-    expect(beam.solved).toBe(true);
+    const state = complete(p, s, 70_000);
     expect(state.result).toMatchObject({ bounces: p.optimalBounces, elapsedMs: 60_000, quality: 1000, speed: 240 });
     expect(elapsedMs(state, 999_999)).toBe(60_000);
     expect(setCell(p, state, free[0], '/', 0)).toBe(state);
+    expect(complete(p, state, 99_000)).toBe(state);
+  });
+
+  it('waits for the player to accept an over-par solve', () => {
+    const solved = layout({
+      emitter: [0, 0, 1],
+      targets: [[0, 2], [2, 3], [4, 3], [6, 3]],
+    });
+    const q: Puzzle = { ...solved, optimalBounces: 1, maxMirrors: 4, solution: [] };
+    let s = freshState(q.date);
+    s = setCell(q, s, idx(0, 3), '\\', 0);
+    expect(complete(q, s, 1000).result).toBeDefined();
+
+    const over: Puzzle = { ...q, optimalBounces: 0 };
+    const pending = complete(over, s, 1000);
+    expect(pending).toBe(s);
+    expect(complete(over, s, 1000, true).result).toMatchObject({ bounces: 1, optimal: 0, quality: 850 });
   });
 
   it('restores valid saved state and discards bad or stale data', () => {

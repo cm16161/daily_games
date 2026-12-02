@@ -219,25 +219,27 @@ kbd {
 .svg-beam {
   fill: none;
   stroke: var(--beam);
+  stroke-width: 0.11;
   stroke-linejoin: round;
   stroke-linecap: round;
-}
-
-.svg-beam.preview {
-  stroke-width: 0.07;
-  opacity: 0.55;
-  stroke-dasharray: 0.18 0.12;
-}
-
-.svg-beam.fired {
-  stroke-width: 0.11;
   filter: drop-shadow(0 0 0.12px var(--beam-glow));
 }
 
 .controls {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
+  display: flex;
   gap: 10px;
+}
+
+.controls .btn {
+  flex: 1;
+}
+
+.controls .btn.primary {
+  flex: 2;
+}
+
+.btn[hidden] {
+  display: none;
 }
 
 .btn {

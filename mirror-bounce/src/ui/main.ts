@@ -5,13 +5,13 @@ import type { Stats } from '@shared/streak';
 import { simulateBeam } from '../logic/beam';
 import { generatePuzzle } from '../logic/generator';
 import { formatTime } from '../logic/share';
-import { cycleCell, elapsedMs, fire, mirrorMap, restoreState, setCell } from '../logic/state';
+import { complete, cycleCell, elapsedMs, mirrorMap, restoreState, setCell } from '../logic/state';
 import type { DayState } from '../logic/state';
 import type { CellIdx, Mirror } from '../logic/types';
 import { createBoard } from './board';
 import { showResults } from './results';
 
-const DAY_KEY = 'mirror-bounce:v1:day';
+const DAY_KEY = 'mirror-bounce:v2:day';
 const STATS_KEY = 'mirror-bounce:v1:stats';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -20,9 +20,6 @@ const today = localDateKey();
 const puzzle = generatePuzzle(today);
 let state: DayState = restoreState(puzzle, loadJSON<unknown>(DAY_KEY, null));
 let stats: Stats = { ...EMPTY_STATS, ...loadJSON<Partial<Stats>>(STATS_KEY, {}) };
-let firing = false;
-
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const hud = {
   bounces: $('hud-bounces'),
@@ -31,7 +28,7 @@ const hud = {
   mirrors: $('hud-mirrors'),
   time: $('hud-time'),
 };
-const fireBtn = $<HTMLButtonElement>('fire');
+const submitBtn = $<HTMLButtonElement>('submit');
 const clearBtn = $<HTMLButtonElement>('clear');
 const message = $('message');
 const results = $('results');
@@ -54,7 +51,6 @@ function persist(): void {
 }
 
 function update(next: DayState, cell?: CellIdx, wanted?: Mirror | null): void {
-  if (firing) return;
   if (next === state) {
     const atCap = state.mirrors.length >= puzzle.maxMirrors && wanted !== null;
     if (cell != null && atCap && !mirrorMap(state).has(cell)) {
@@ -64,22 +60,39 @@ function update(next: DayState, cell?: CellIdx, wanted?: Mirror | null): void {
   }
   state = next;
   message.textContent = '';
-  board.clearFiredBeam();
+  tryComplete(false);
+}
+
+function tryComplete(acceptOverPar: boolean): void {
+  const next = complete(puzzle, state, Date.now(), acceptOverPar);
+  const solvedNow = next !== state;
+  state = next;
   persist();
   render();
+  if (solvedNow && state.result) {
+    stats = updateStats(stats, today, state.result.total);
+    saveJSON(STATS_KEY, stats);
+    message.textContent = 'All targets lit!';
+    finish(true);
+  }
 }
 
 function render(): void {
   const done = state.result != null;
   const beam = simulateBeam(puzzle, mirrorMap(state));
-  board.render(mirrorMap(state), beam, done || firing);
+  const overPar = beam.solved && beam.bounces > puzzle.optimalBounces;
+  board.render(mirrorMap(state), beam, done);
   hud.bounces.textContent = String(beam.bounces);
-  hud.bounces.classList.toggle('over', beam.solved && beam.bounces > puzzle.optimalBounces);
+  hud.bounces.classList.toggle('over', overPar);
   hud.targets.textContent = `${beam.targetsHit.size}/${puzzle.targets.length}`;
   hud.mirrors.textContent = `${state.mirrors.length}/${puzzle.maxMirrors}`;
   renderTime();
-  fireBtn.disabled = done || firing;
-  clearBtn.disabled = done || firing || state.mirrors.length === 0;
+  submitBtn.hidden = done || !overPar;
+  clearBtn.disabled = done || state.mirrors.length === 0;
+  if (!done && overPar) {
+    const extra = beam.bounces - puzzle.optimalBounces;
+    message.textContent = `All targets lit, ${extra} over par. Submit, or keep going for par.`;
+  }
 }
 
 function renderTime(): void {
@@ -92,44 +105,11 @@ function finish(focus: boolean): void {
   showResults(results, today, state.result, stats, streak, focus);
 }
 
-async function onFire(): Promise<void> {
-  if (firing || state.result) return;
-  const { state: next, beam } = fire(puzzle, state, Date.now());
-  firing = true;
-  render();
-  message.textContent = '';
-  await board.showFiredBeam(beam, !reducedMotion);
-  firing = false;
-
-  if (next.result) {
-    state = next;
-    stats = updateStats(stats, today, next.result.total);
-    persist();
-    saveJSON(STATS_KEY, stats);
-    render();
-    message.textContent = 'All targets lit!';
-    finish(true);
-    return;
-  }
-  render();
-  const missed = puzzle.targets.length - beam.targetsHit.size;
-  const why = beam.end === 'obstacle' ? 'hit an obstacle' : 'left the grid';
-  message.textContent = `The beam ${why} and missed ${missed} target${missed === 1 ? '' : 's'}.`;
-}
-
-fireBtn.addEventListener('click', () => void onFire());
+submitBtn.addEventListener('click', () => tryComplete(true));
 clearBtn.addEventListener('click', () => {
-  if (firing || state.result) return;
+  if (state.result) return;
   update({ ...state, mirrors: [] });
   $<HTMLElement>('board').querySelector<HTMLButtonElement>('.cell[tabindex="0"]')?.focus();
-});
-
-document.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if ((e.key === 'f' || e.key === 'F') && !(e.target instanceof HTMLInputElement)) {
-    e.preventDefault();
-    void onFire();
-  }
 });
 
 setInterval(() => {
@@ -141,7 +121,4 @@ document.addEventListener('visibilitychange', () => {
 });
 
 render();
-if (state.result) {
-  void board.showFiredBeam(simulateBeam(puzzle, mirrorMap(state)), false);
-  finish(false);
-}
+finish(false);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { simulateBeam } from '../src/logic/beam';
-import { MAX_OPTIMAL, MIN_OPTIMAL, dailyPar, generatePuzzle } from '../src/logic/generator';
+import { EXTRA_MIRRORS, MAX_OPTIMAL, MIN_OPTIMAL, TARGET_COUNT, dailyPar, generatePuzzle } from '../src/logic/generator';
 import { solve } from '../src/logic/solver';
 import { colOf, rowOf } from '../src/logic/types';
 import type { Puzzle } from '../src/logic/types';
@@ -36,7 +36,7 @@ describe('generatePuzzle', () => {
     const onEntryEdge = [row === n - 1, col === 0, row === 0, col === n - 1][dir];
     expect(onEntryEdge).toBe(true);
 
-    expect(new Set(p.targets).size).toBe(3);
+    expect(new Set(p.targets).size).toBe(TARGET_COUNT);
     for (const t of p.targets) expect(p.obstacles).not.toContain(t);
     for (const c of [...p.targets, ...p.obstacles]) {
       expect(rowOf(c)).toBeLessThan(n);
@@ -45,8 +45,8 @@ describe('generatePuzzle', () => {
 
     expect(p.optimalBounces).toBeGreaterThanOrEqual(MIN_OPTIMAL);
     expect(p.optimalBounces).toBeLessThanOrEqual(MAX_OPTIMAL);
-    expect(p.optimalBounces).toBe(dailyPar(date));
-    expect(p.maxMirrors).toBe(p.optimalBounces + 2);
+    expect(p.optimalBounces).toBeLessThanOrEqual(dailyPar(date));
+    expect(p.maxMirrors).toBe(p.optimalBounces + EXTRA_MIRRORS);
 
     const beam = simulateBeam(p, new Map(p.solution));
     expect(beam.solved).toBe(true);
@@ -56,6 +56,11 @@ describe('generatePuzzle', () => {
     const check = solve(p, { maxBounces: p.optimalBounces + 1, maxMirrors: p.maxMirrors, countLimit: 5 });
     expect(check?.optimalBounces).toBe(p.optimalBounces);
     expect(check?.optimalSolutionCount).toBe(1);
+  });
+
+  it('mostly hits the daily par', () => {
+    const hits = dates.filter((d) => generatePuzzle(d).optimalBounces === dailyPar(d)).length;
+    expect(hits / dates.length).toBeGreaterThan(0.75);
   });
 
   it('generates quickly', () => {
