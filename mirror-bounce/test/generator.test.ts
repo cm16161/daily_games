@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { simulateBeam } from '../src/logic/beam';
-import { EXTRA_MIRRORS, MAX_OPTIMAL, MIN_OPTIMAL, TARGET_COUNT, dailyPar, generatePuzzle } from '../src/logic/generator';
+import { EXTRA_MIRRORS, MAX_NOGO, MAX_OPTIMAL, MIN_OPTIMAL, TARGET_COUNT, dailyPar, generatePuzzle } from '../src/logic/generator';
 import { solve } from '../src/logic/solver';
 import { colOf, rowOf } from '../src/logic/types';
 import type { Puzzle } from '../src/logic/types';
@@ -10,7 +10,7 @@ const dates = Array.from({ length: 90 }, (_, i) =>
 );
 
 function fingerprint(p: Puzzle): string {
-  return JSON.stringify([p.emitter, p.targets, p.obstacles, p.optimalBounces, p.solution]);
+  return JSON.stringify([p.emitter, p.targets, p.targetColours, p.obstacles, p.nogo, p.filters, p.optimalBounces, p.solution]);
 }
 
 describe('generatePuzzle', () => {
@@ -37,8 +37,13 @@ describe('generatePuzzle', () => {
     expect(onEntryEdge).toBe(true);
 
     expect(new Set(p.targets).size).toBe(TARGET_COUNT);
-    for (const t of p.targets) expect(p.obstacles).not.toContain(t);
-    for (const c of [...p.targets, ...p.obstacles]) {
+    expect(p.targetColours).toHaveLength(TARGET_COUNT);
+    expect(new Set(p.targetColours).size).toBeGreaterThanOrEqual(2);
+    expect(p.filters.length).toBeGreaterThanOrEqual(2);
+    expect(p.nogo.length).toBeLessThanOrEqual(MAX_NOGO);
+    const special = [...p.targets, ...p.obstacles, ...p.nogo, ...p.filters.map(([c]) => c)];
+    expect(new Set(special).size).toBe(special.length);
+    for (const c of special) {
       expect(rowOf(c)).toBeLessThan(n);
       expect(colOf(c)).toBeLessThan(n);
     }
@@ -65,6 +70,16 @@ describe('generatePuzzle', () => {
       return new Set(beam.cells).size < beam.cells.length;
     });
     expect(crossing.length).toBeGreaterThan(dates.length / 4);
+  });
+
+  it('often needs no-go cells and colour changes', () => {
+    const puzzles = dates.map(generatePuzzle);
+    expect(puzzles.filter((p) => p.nogo.length > 0).length).toBeGreaterThan(dates.length / 3);
+    const colourMatters = puzzles.filter((p) => {
+      const plain = solve({ ...p, targetColours: p.targetColours.map(() => 0) }, { maxBounces: p.optimalBounces, maxMirrors: p.maxMirrors });
+      return plain == null || plain.optimalBounces < p.optimalBounces || plain.optimalSolutionCount > 1;
+    });
+    expect(colourMatters.length).toBeGreaterThan(dates.length / 2);
   });
 
   it('mostly hits the daily par', () => {

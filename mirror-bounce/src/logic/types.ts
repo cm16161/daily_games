@@ -3,6 +3,8 @@ export const SIZE = 7;
 export type Dir = 0 | 1 | 2 | 3; // N E S W
 export type Mirror = '/' | '\\';
 export type CellIdx = number;
+/** 0 is the emitter's colour; filters switch the beam to theirs. */
+export type Colour = 0 | 1 | 2;
 
 export const DR = [-1, 0, 1, 0] as const;
 export const DC = [0, 1, 0, -1] as const;
@@ -18,7 +20,12 @@ export interface PuzzleLayout {
   size: number;
   emitter: Emitter;
   targets: CellIdx[];
+  /** Parallel to targets: the beam colour each one needs. */
+  targetColours: Colour[];
   obstacles: CellIdx[];
+  /** The puzzle fails if the beam touches one of these. */
+  nogo: CellIdx[];
+  filters: [CellIdx, Colour][];
 }
 
 export interface Puzzle extends PuzzleLayout {

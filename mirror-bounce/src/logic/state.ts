@@ -22,7 +22,12 @@ export const mirrorMap = (s: DayState): Mirrors => new Map(s.mirrors);
 
 export function isPlaceable(p: Puzzle, cell: CellIdx): boolean {
   return (
-    cell >= 0 && cell < p.size * p.size && !p.targets.includes(cell) && !p.obstacles.includes(cell)
+    cell >= 0 &&
+    cell < p.size * p.size &&
+    !p.targets.includes(cell) &&
+    !p.obstacles.includes(cell) &&
+    !p.nogo.includes(cell) &&
+    !p.filters.some(([c]) => c === cell)
   );
 }
 

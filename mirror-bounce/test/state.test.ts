@@ -31,6 +31,18 @@ describe('state', () => {
     expect(setCell(p, s, free[0], '\\', 0).mirrors[0][1]).toBe('\\');
   });
 
+  it('refuses mirrors on no-go and filter cells', () => {
+    const q: Puzzle = {
+      ...layout({ emitter: [0, 0, 1], targets: [[6, 6]], nogo: [[2, 2]], filters: [[4, 4, 1]] }),
+      optimalBounces: 2,
+      maxMirrors: 3,
+      solution: [],
+    };
+    const s = freshState(q.date);
+    expect(cycleCell(q, s, idx(2, 2), 0)).toBe(s);
+    expect(cycleCell(q, s, idx(4, 4), 0)).toBe(s);
+  });
+
   it('only completes the day when the beam lights every target', () => {
     const s0 = setCell(p, freshState(p.date), free[0], '/', 0);
     expect(complete(p, s0, 5000)).toBe(s0);

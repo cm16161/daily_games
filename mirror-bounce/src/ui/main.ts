@@ -11,7 +11,7 @@ import type { CellIdx, Mirror } from '../logic/types';
 import { createBoard } from './board';
 import { showResults } from './results';
 
-const DAY_KEY = 'mirror-bounce:v2:day';
+const DAY_KEY = 'mirror-bounce:v3:day';
 const STATS_KEY = 'mirror-bounce:v1:stats';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -92,6 +92,8 @@ function render(): void {
   if (!done && overPar) {
     const extra = beam.bounces - puzzle.optimalBounces;
     message.textContent = `All targets lit, ${extra} over par. Submit, or keep going for par.`;
+  } else if (!done && beam.end === 'nogo') {
+    message.textContent = 'The beam hit a no-go cell.';
   }
 }
 

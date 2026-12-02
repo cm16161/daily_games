@@ -6,11 +6,12 @@
   --line: #d9d5cc;
   --cell: #ece8df;
   --obstacle: #4a5160;
-  --target: #c2410c;
-  --target-hit: #ea580c;
-  --mirror: #1e3a8a;
+  --mirror: #334155;
   --beam: #e11d48;
-  --beam-glow: rgba(225, 29, 72, 0.35);
+  --c0: #e11d48;
+  --c1: #2563eb;
+  --c2: #ca8a04;
+  --nogo: #b42318;
   --accent: #e11d48;
   --accent-ink: #ffffff;
   --focus: #2563eb;
@@ -26,11 +27,12 @@
     --line: #2a3347;
     --cell: #1c2436;
     --obstacle: #5b6680;
-    --target: #fb923c;
-    --target-hit: #fdba74;
-    --mirror: #93c5fd;
+    --mirror: #e2e8f0;
     --beam: #fb7185;
-    --beam-glow: rgba(251, 113, 133, 0.45);
+    --c0: #fb7185;
+    --c1: #60a5fa;
+    --c2: #facc15;
+    --nogo: #f97066;
     --accent: #fb7185;
     --accent-ink: #1a0b10;
     --focus: #60a5fa;
@@ -187,23 +189,97 @@ kbd {
   fill: var(--obstacle);
 }
 
-.svg-target {
+.c0 {
+  color: var(--c0);
+}
+
+.c1 {
+  color: var(--c1);
+}
+
+.c2 {
+  color: var(--c2);
+}
+
+.svg-target-ring {
   fill: none;
-  stroke: var(--target);
-  stroke-width: 0.08;
+  stroke: currentColor;
+  stroke-width: 0.07;
+  opacity: 0.6;
 }
 
 .svg-target-core {
-  fill: var(--target);
-  transition: r 160ms ease, fill 160ms ease;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.06;
+  stroke-linejoin: round;
+  transition: transform 160ms ease;
 }
 
-.svg-target.hit {
-  stroke: var(--target-hit);
+.svg-target.hit .svg-target-ring {
+  opacity: 1;
+  stroke-width: 0.09;
 }
 
-.svg-target-core.hit {
-  fill: var(--target-hit);
+.svg-target.hit .svg-target-core {
+  fill: currentColor;
+  transform: scale(1.5);
+}
+
+.svg-filter {
+  fill: currentColor;
+  fill-opacity: 0.18;
+  stroke: currentColor;
+  stroke-width: 0.05;
+}
+
+.svg-filter-shape {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 0.03;
+  stroke-linejoin: round;
+}
+
+.svg-nogo {
+  fill: url(#nogo-hatch);
+  stroke: var(--nogo);
+  stroke-width: 0.04;
+}
+
+.svg-nogo-stripe {
+  fill: var(--nogo);
+  opacity: 0.25;
+}
+
+.svg-nogo-x {
+  stroke: var(--nogo);
+  stroke-width: 0.08;
+  stroke-linecap: round;
+}
+
+.svg-burst {
+  fill: var(--nogo);
+  fill-opacity: 0.3;
+  stroke: var(--nogo);
+  stroke-width: 0.07;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: burst 900ms ease-in-out infinite alternate;
+}
+
+@keyframes burst {
+  from {
+    transform: scale(0.85);
+  }
+  to {
+    transform: scale(1.15);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .svg-burst {
+    animation: none;
+  }
 }
 
 .svg-mirror {
@@ -213,16 +289,16 @@ kbd {
 }
 
 .svg-emitter {
-  fill: var(--beam);
+  fill: var(--c0);
 }
 
 .svg-beam {
   fill: none;
-  stroke: var(--beam);
+  stroke: currentColor;
   stroke-width: 0.11;
   stroke-linejoin: round;
   stroke-linecap: round;
-  filter: drop-shadow(0 0 0.12px var(--beam-glow));
+  filter: drop-shadow(0 0 0.12px currentColor);
 }
 
 .controls {

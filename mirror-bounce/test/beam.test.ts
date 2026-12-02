@@ -94,4 +94,32 @@ describe('simulateBeam', () => {
       expect(simulateBeam(layout({ emitter }), mirrors(entries)).end).not.toBe('loop');
     }
   });
+
+  it('switches colour at a filter and only lights targets of the matching colour', () => {
+    const base = { emitter: [3, 0, E] as [number, number, Dir], targets: [[3, 1], [3, 4]] as [number, number][], filters: [[3, 2, 1]] as [number, number, 0 | 1 | 2][] };
+    const r = simulateBeam(layout({ ...base, targetColours: [0, 1] }), new Map());
+    expect(r.solved).toBe(true);
+    expect(r.segments.map((s) => s.colour)).toEqual([0, 1]);
+    expect(r.segments[0].points.at(-1)).toEqual({ x: 2.5, y: 3.5 });
+    expect(r.segments[1].points[0]).toEqual({ x: 2.5, y: 3.5 });
+
+    const wrong = simulateBeam(layout({ ...base, targetColours: [1, 1] }), new Map());
+    expect([...wrong.targetsHit]).toEqual([idx(3, 4)]);
+    expect(wrong.solved).toBe(false);
+  });
+
+  it('ignores a mirror sitting on a filter', () => {
+    const r = simulateBeam(layout({ emitter: [3, 0, E], filters: [[3, 3, 2]] }), mirrors([[3, 3, '/']]));
+    expect(r.bounces).toBe(0);
+  });
+
+  it('stops at a no-go cell and fails even with every target lit', () => {
+    const p = layout({ emitter: [3, 0, E], targets: [[3, 1]], nogo: [[3, 5]] });
+    const r = simulateBeam(p, new Map());
+    expect(r.end).toBe('nogo');
+    expect(r.targetsHit.size).toBe(1);
+    expect(r.solved).toBe(false);
+    expect(r.points.at(-1)).toEqual({ x: 5.5, y: 3.5 });
+    expect(simulateBeam(p, mirrors([[3, 3, '/']])).solved).toBe(true);
+  });
 });
