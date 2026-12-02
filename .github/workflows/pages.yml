@@ -34,6 +34,7 @@ jobs:
         working-directory: algo-trainer
       - run: |
           mkdir -p _site
+          cp index.html _site/index.html
           cp -r mirror-bounce/dist _site/mirror-bounce
           cp -r chess-trainer/dist _site/chess-trainer
           cp -r algo-trainer/dist _site/algo-trainer

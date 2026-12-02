@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0f1420" />
+    <meta name="description" content="A small collection of daily puzzles and trainers." />
+    <title>Daily Games</title>
+    <style>
+      :root {
+        --bg: #f6f4ef;
+        --panel: #ffffff;
+        --ink: #1d2230;
+        --muted: #667085;
+        --line: #d9d5cc;
+        --accent: #e11d48;
+        --focus: #2563eb;
+        color-scheme: light;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1420;
+          --panel: #171e2e;
+          --ink: #e7eaf2;
+          --muted: #94a0b8;
+          --line: #2a3347;
+          --accent: #fb7185;
+          --focus: #93c5fd;
+          color-scheme: dark;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+
+      main {
+        max-width: 40rem;
+        margin: 0 auto;
+        padding: max(2rem, env(safe-area-inset-top)) 1rem 3rem;
+      }
+
+      h1 {
+        margin: 0 0 0.25rem;
+        font-size: 1.75rem;
+      }
+
+      .lede {
+        margin: 0 0 1.5rem;
+        color: var(--muted);
+      }
+
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 0.75rem;
+      }
+
+      a {
+        display: block;
+        padding: 1rem 1.125rem;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 0.75rem;
+        color: inherit;
+        text-decoration: none;
+        transition: border-color 0.15s, transform 0.15s;
+      }
+
+      a:hover {
+        border-color: var(--accent);
+      }
+
+      a:active {
+        transform: scale(0.99);
+      }
+
+      a:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+
+      .name {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-weight: 600;
+        font-size: 1.125rem;
+      }
+
+      .tag {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .desc {
+        margin: 0.25rem 0 0;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Daily Games</h1>
+      <p class="lede">Small puzzles and trainers that run in your browser.</p>
+      <ul>
+        <li>
+          <a href="mirror-bounce/">
+            <span class="name">Mirror Bounce <span class="tag">Daily</span></span>
+            <p class="desc">Place mirrors to bounce a beam through every target in as few bounces as possible.</p>
+          </a>
+        </li>
+        <li>
+          <a href="chess-trainer/">
+            <span class="name">Chess Trainer <span class="tag">Unlimited</span></span>
+            <p class="desc">Rated puzzles, opening drills, middlegame motifs and endgame lessons.</p>
+          </a>
+        </li>
+        <li>
+          <a href="algo-trainer/">
+            <span class="name">Algo Trainer <span class="tag">Unlimited</span></span>
+            <p class="desc">Spaced-repetition practice for the NeetCode 150 interview problems, with C++ solutions.</p>
+          </a>
+        </li>
+      </ul>
+    </main>
+  </body>
+</html>
