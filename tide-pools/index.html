@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d1620" />
+    <meta name="description" content="A daily planning puzzle: guide a crab through a rock pool before the tide comes in." />
+    <title>Tide Pools</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="top">
+        <h1>Tide Pools</h1>
+        <p class="date" id="date"></p>
+        <details class="help">
+          <summary>How to play</summary>
+          <p>
+            Collect all three shells 🐚 and reach the flag 🏁. Tap a neighbouring rock to scuttle there,
+            or tap the crab to wait. Every action is one tick, and the tide follows the strip below the
+            board.
+          </p>
+          <p>
+            A rock is dry while its height is above the tide. The crab can't climb or drop more than
+            one height at a time, and can never end a tick underwater. Dashed rocks flood next tick.
+            Reach the flag in par ticks for full marks; undo as much as you like.
+          </p>
+          <p class="keys">
+            Keyboard: arrows move, <kbd>Space</kbd> waits, <kbd>Z</kbd> or <kbd>Backspace</kbd> undoes,
+            <kbd>R</kbd> restarts.
+          </p>
+        </details>
+      </header>
+
+      <dl class="hud" aria-label="Status">
+        <div><dt>Ticks</dt><dd id="hud-ticks">0</dd></div>
+        <div><dt>Par</dt><dd id="hud-par">–</dd></div>
+        <div><dt>Shells</dt><dd id="hud-shells">0/3</dd></div>
+        <div><dt>Tide</dt><dd id="hud-tide">0</dd></div>
+        <div><dt>Time</dt><dd id="hud-time">0:00</dd></div>
+      </dl>
+
+      <div class="board" id="board"></div>
+      <div class="tide" id="tide" aria-hidden="true"></div>
+
+      <div class="controls">
+        <button type="button" class="btn secondary" id="undo">Undo</button>
+        <button type="button" class="btn secondary" id="restart">Restart</button>
+        <button type="button" class="btn secondary" id="wait">Wait</button>
+        <button type="button" class="btn primary" id="submit" hidden>Submit</button>
+      </div>
+      <p class="message" id="message" role="status" aria-live="polite"></p>
+
+      <section class="results" id="results" hidden aria-labelledby="results-title"></section>
+    </main>
+    <script type="module" src="/src/ui/main.ts"></script>
+  </body>
+</html>
